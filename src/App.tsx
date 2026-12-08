@@ -19,7 +19,8 @@ function Shell() {
       </header>
 
       <main className="content">
-        <Screen />
+        {/* La clave fuerza un estado nuevo por pantalla apilada (p. ej. dos sesiones seguidas). */}
+        <Screen key={`${tab}-${depth}`} />
       </main>
 
       <nav className="tabbar" aria-label="Secciones">

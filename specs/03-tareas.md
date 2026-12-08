@@ -26,12 +26,12 @@
 - [x] T3.4 Editar ítems (editar, agregar, eliminar, reordenar) con reinterpretación. — R2.4, R2.5
 
 ## Fase 4 — Sesiones
-- [ ] T4.1 Iniciar sesión (numeración por día/mes) y restaurar sesión en curso. — R4.1, R4.7
-- [ ] T4.2 Ítems con "Anterior", OK en un toque y hoja Cambiar (LoadPicker, estado, nota). — R4.2–R4.4, R11.3
-- [ ] T4.3 Detalle serie por serie precargado. — R4.5
-- [ ] T4.4 Temporizador de descanso e intervalos/EMOM con vibración. — R4.6
-- [ ] T4.5 Finalizar sesión, resumen, nota general; editar/eliminar sesiones pasadas. — R4.8–R4.10
-- [ ] T4.6 Vista Grilla del día (S1…N, mínimo 4 columnas). — R3.4, R3.4.1
+- [x] T4.1 Iniciar sesión (numeración por día/mes) y restaurar sesión en curso. — R4.1, R4.7
+- [x] T4.2 Ítems con "Anterior", OK en un toque y hoja Cambiar (LoadPicker, estado, nota). — R4.2–R4.4, R11.3
+- [x] T4.3 Detalle serie por serie precargado. — R4.5
+- [x] T4.4 Temporizador de descanso e intervalos/EMOM con vibración. — R4.6
+- [x] T4.5 Finalizar sesión, resumen, nota general; editar/eliminar sesiones pasadas. — R4.8–R4.10
+- [x] T4.6 Vista Grilla del día (S1…N, mínimo 4 columnas). — R3.4, R3.4.1
 
 ## Fase 5 — Evolución y revisión
 - [ ] T5.1 `metrics.ts` + tests (historial, récords, adherencia, e1RM). — R5.2–R5.4

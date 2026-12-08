@@ -45,7 +45,7 @@ src/
       settings/        # SettingsScreen
 public/ manifest.webmanifest, sw.js, icon.svg
 specs/
-tests/fixtures/dia-ejemplo.tsv   # Apéndice A
+src/test/fixtures/dia-ejemplo.tsv   # Apéndice A
 ```
 
 ## 3. Modelo de datos
@@ -55,6 +55,7 @@ tests/fixtures/dia-ejemplo.tsv   # Apéndice A
 interface Prescription {
   sets?: number;
   reps?: number;            // por serie
+  repsMax?: number;         // rango "4x8-10"
   minutes?: number;         // trabajo por ronda (4x2')
   restMin?: number;         // (1' desc)
   emomMin?: number;         // EMOM 12'
@@ -64,7 +65,8 @@ interface Prescription {
 type Load =
   | { kind: 'kg'; kg: number[]; equipment?: 'KB' | 'banda' | 'barra' | 'mancuerna' }  // [16] o [16, 15]
   | { kind: 'bodyweight' }
-  | { kind: 'text'; text: string };
+  | { kind: 'text'; text: string }
+  | { kind: 'none' };           // peso base vacío
 
 // ---- Plan ----
 interface Exercise { id?: number; name: string; key: string /* normalizado */; aliases: string[]; }

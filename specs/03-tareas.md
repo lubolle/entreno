@@ -8,11 +8,11 @@
 - [x] T0.3 Componentes base: Button, Sheet, Chip, BlockBadge (color + ícono), ProgressBar (+ Icon, EmptyState y catálogo en Ajustes). — R3.2
 
 ## Fase 1 — Dominio de importación (TDD)
-- [ ] T1.1 Fixture `tests/fixtures/dia-ejemplo.tsv` (Apéndice A). — RNF3
-- [ ] T1.2 `csv.ts`: detección de separador, parser con comillas/CRLF/BOM, serializador + tests. — R1.2, R1.5
-- [ ] T1.3 `prescription.ts` + tests (cada fila del Apéndice A). — R2.2
-- [ ] T1.4 `load.ts`: `parseLoad`, `parseResult`, `formatLoad` + tests (`ok`, `16kb`, `16kb solo una kb`, `KB 16 + 15 kg`). — R2.3
-- [ ] T1.5 `importDay.ts` + tests (encabezados con/sin tildes, columnas Sesión ignoradas, herencia de bloque, error sin Ejercicio). — R1.3–R1.6, R1.10
+- [x] T1.1 Fixture `src/test/fixtures/dia-ejemplo.tsv` (Apéndice A). — RNF3
+- [x] T1.2 `csv.ts`: detección de separador, parser con comillas/CRLF/BOM, serializador + tests. — R1.2, R1.5
+- [x] T1.3 `prescription.ts` + tests (cada fila del Apéndice A). — R2.2
+- [x] T1.4 `load.ts`: `parseLoad`, `parseResult`, `formatLoad` + tests (`ok`, `16kb`, `16kb solo una kb`, `KB 16 + 15 kg`). — R2.3
+- [x] T1.5 `importDay.ts` + tests (encabezados con/sin tildes, columnas Sesión ignoradas, herencia de bloque, error sin Ejercicio). — R1.3–R1.6, R1.10
 
 ## Fase 2 — Datos
 - [ ] T2.1 Esquema Dexie completo (incluye `checkins`, `photos` y los campos reservados de F1), tipos y repos. — R10.1, F1

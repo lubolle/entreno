@@ -1,0 +1,99 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useState } from 'react';
+import { listDays } from '../../../data/repo/days';
+import { sessionsForDays } from '../../../data/repo/sessions';
+import { monthLabel } from '../../../domain/dates';
+import { reviewDay, reviewText, VERDICT_LABEL, VERDICT_ORDER, type ItemReview, type Verdict } from '../../../domain/review';
+import { Button, Chip, EmptyState, Sheet, type ChipTone } from '../../components';
+import { copyText } from '../../download';
+import { useSettings } from '../../hooks';
+import { useNav, useScreenTitle } from '../../nav';
+
+// Estado con color + ícono + texto, nunca solo color.
+const VERDICT_STYLE: Record<Verdict, { tone: ChipTone; icon: string }> = {
+  progress: { tone: 'ok', icon: '↑' },
+  consolidate: { tone: 'warn', icon: '=' },
+  check: { tone: 'danger', icon: '!' },
+  nodata: { tone: 'neutral', icon: '·' },
+};
+
+/** Revisión del mes (R6): por día, ejercicios agrupados por veredicto con motivo y sugerencia. */
+export function ReviewScreen() {
+  const { route } = useNav();
+  const month = route.params?.month as string;
+  useScreenTitle(`Revisión · ${monthLabel(month)}`);
+  const settings = useSettings();
+  // Días y sesiones en una sola consulta: así nunca se muestra la revisión con días pero sin sus sesiones.
+  const data = useLiveQuery(async () => {
+    const days = await listDays(month);
+    return { days, sessions: await sessionsForDays(days.map((d) => d.id!)) };
+  }, [month]);
+  const [copied, setCopied] = useState<'ok' | 'manual'>();
+
+  if (!data) return null;
+  const { days, sessions } = data;
+  if (!days.length) return <EmptyState icon="chart" title="No hay días cargados en este mes" />;
+
+  const reviews = days.map((day) => ({ day, reviews: reviewDay(day, sessions, settings.kbSequence) }));
+  const all = reviews.flatMap((r) => r.reviews);
+  const text = reviewText(month, reviews);
+
+  async function copy() {
+    setCopied((await copyText(text)) ? 'ok' : 'manual');
+  }
+
+  return (
+    <div className="stack">
+      <div className="row wrap" aria-label="Resumen">
+        {VERDICT_ORDER.map((v) => {
+          const count = all.filter((r) => r.verdict === v).length;
+          return count ? (
+            <Chip key={v} tone={VERDICT_STYLE[v].tone}>
+              {VERDICT_STYLE[v].icon} {count} {VERDICT_LABEL[v].toLowerCase()}
+            </Chip>
+          ) : null;
+        })}
+      </div>
+      <p className="muted">
+        Listo para progresar = las 2 últimas sesiones completas con la carga base o más. Usalo para armar el CSV del mes siguiente.
+      </p>
+
+      {reviews.map(({ day, reviews: dayReviews }) => (
+        <section key={day.id} className="stack-sm" aria-label={day.name}>
+          <h2>{day.name}</h2>
+          {VERDICT_ORDER.map((verdict) => {
+            const group = dayReviews.filter((r) => r.verdict === verdict);
+            return group.length ? <VerdictGroup key={verdict} verdict={verdict} reviews={group} /> : null;
+          })}
+        </section>
+      ))}
+
+      <Button variant="primary" icon="copy" block onClick={copy}>
+        {copied === 'ok' ? 'Copiado' : 'Copiar como texto'}
+      </Button>
+
+      <Sheet open={copied === 'manual'} title="Copiar revisión" onClose={() => setCopied(undefined)}>
+        <p className="muted">El navegador no dejó copiar automáticamente: seleccioná el texto y copialo.</p>
+        <textarea className="input textarea" rows={12} readOnly value={text} onFocus={(e) => e.target.select()} />
+      </Sheet>
+    </div>
+  );
+}
+
+function VerdictGroup({ verdict, reviews }: { verdict: Verdict; reviews: ItemReview[] }) {
+  const { tone, icon } = VERDICT_STYLE[verdict];
+  return (
+    <div className="stack-sm">
+      <Chip tone={tone}>
+        {icon} {VERDICT_LABEL[verdict]}
+      </Chip>
+      {reviews.map((r) => (
+        <article key={r.item.uid} className="card item-card" aria-label={r.item.name}>
+          <h3>{r.item.name}</h3>
+          <p className="muted">{r.reason}</p>
+          {r.suggestion && <p className="review__suggestion">→ {r.suggestion}</p>}
+        </article>
+      ))}
+    </div>
+  );
+}

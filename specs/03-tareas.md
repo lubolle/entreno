@@ -39,12 +39,12 @@
 - [x] T4.9 Dos descansos (entre series 30 s / entre ejercicios 1 min) con disparo automático, editables desde la sesión y guardados en ajustes. — R4.6.1–R4.6.3
 
 ## Fase 5 — Evolución y revisión
-- [ ] T5.1 `metrics.ts` + tests (historial, récords, adherencia, e1RM). — R5.2–R5.4
-- [ ] T5.2 Progreso: lista de ejercicios, detalle con gráfico SVG y tabla, unir ejercicios. — R5.1–R5.3
-- [ ] T5.3 `review.ts` + tests (cada veredicto, siguiente KB disponible, 16+15 → igualar). — R6.2, R6.3, R6.3.1
-- [ ] T5.4 Pantalla Revisión del mes + copiar como texto. — R6.1, R6.4, R6.5
-- [ ] T5.5 Exportar día/mes a CSV con columnas Sesión. — R3.6
-- [ ] T5.6 Ajustes: pesas KB disponibles, columnas de sesión, descanso por defecto. — R3.4.1, R6.3.1
+- [x] T5.1 `metrics.ts` + tests (historial, récords, adherencia, e1RM). — R5.2–R5.4
+- [x] T5.2 Progreso: lista de ejercicios, detalle con gráfico SVG y tabla, unir ejercicios. — R5.1–R5.3
+- [x] T5.3 `review.ts` + tests (cada veredicto, siguiente KB disponible, 16+15 → igualar). — R6.2, R6.3, R6.3.1
+- [x] T5.4 Pantalla Revisión del mes + copiar como texto. — R6.1, R6.4, R6.5
+- [x] T5.5 Exportar día/mes a CSV con columnas Sesión. — R3.6
+- [x] T5.6 Ajustes: pesas KB disponibles, columnas de sesión, descansos. — R3.4.1, R6.3.1
 
 ## Fase 6 — Peso corporal y check-in
 - [ ] T6.1 `bodyweight.ts` + tests (promedio móvil con días faltantes, estadísticas mensuales, Δ). — R9.2, R9.3

@@ -5,8 +5,10 @@ import { deleteDay } from '../../../data/repo/days';
 import { deleteSession, getActiveSession, listDaySessions, startSession } from '../../../data/repo/sessions';
 import type { Session } from '../../../data/types';
 import { monthLabel, shortDate } from '../../../domain/dates';
+import { csvFileName, dayCsvRows, toCsvFile } from '../../../domain/exportCsv';
 import { resultFor } from '../../../domain/session';
 import { Button, EmptyState, Icon, Segmented, Sheet } from '../../components';
+import { downloadFile } from '../../download';
 import { useSessionState, useSettings } from '../../hooks';
 import { useNav, useScreenTitle } from '../../nav';
 import { ImportDaySheet } from './ImportDaySheet';
@@ -128,6 +130,20 @@ export function DayScreen() {
             <span className="row">
               <Icon name="upload" />
               Reimportar CSV
+            </span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            className="list__row"
+            onClick={() =>
+              downloadFile(csvFileName(day.month, day.name), toCsvFile(dayCsvRows(day, sessions, settings.sessionColumns)))
+            }
+          >
+            <span className="row">
+              <Icon name="download" />
+              Exportar CSV
             </span>
           </button>
         </li>

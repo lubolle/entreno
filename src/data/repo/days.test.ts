@@ -4,7 +4,7 @@ import sample from '../../test/fixtures/dia-ejemplo.tsv?raw';
 import { draftItem, importDay } from '../../domain/importDay';
 import { db } from '../db';
 import { deleteDay, findDayByName, listDays, saveDayItems, saveImportedDay } from './days';
-import { dayStats } from './sessions';
+import { sessionsForDays } from './sessions';
 
 function sampleItems() {
   const result = importDay(sample);
@@ -74,8 +74,8 @@ describe('saveDayItems', () => {
   });
 });
 
-describe('deleteDay y dayStats', () => {
-  it('cuenta solo sesiones finalizadas y borra las sesiones del día', async () => {
+describe('deleteDay', () => {
+  it('borra el día y sus sesiones', async () => {
     const id = await saveImportedDay({ month: '2026-12', name: 'Día 1', items: sampleItems(), sourceText: '' });
     const base = { dayId: id, month: '2026-12', startedAt: 0, results: [], exerciseIds: [] };
     await db.sessions.bulkAdd([
@@ -83,7 +83,7 @@ describe('deleteDay y dayStats', () => {
       { ...base, number: 2, date: '2026-12-08', finishedAt: 2 },
       { ...base, number: 3, date: '2026-12-15' },
     ]);
-    expect((await dayStats([id])).get(id)).toEqual({ count: 2, lastDate: '2026-12-08' });
+    expect(await sessionsForDays([id])).toHaveLength(3);
 
     await deleteDay(id);
     expect(await db.days.count()).toBe(0);

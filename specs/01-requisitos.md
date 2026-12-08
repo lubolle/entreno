@@ -1,6 +1,6 @@
 # 01 · Requisitos
 
-> Estado: **v5 — fases 0–4 implementadas, incluidos los cambios de v5**
+> Estado: **v5 — fases 0–5 implementadas, incluidos los cambios de v5**
 > Formato de criterios: EARS ("CUANDO … el sistema DEBE …").
 > v2: modelo mes → día → bloque, importación de CSV por día, registro rápido con detalle opcional y revisión mensual.
 > v3: se agrega el peso corporal; comidas sin conteo de calorías (registro simple); grilla con 4 columnas de sesión por defecto.

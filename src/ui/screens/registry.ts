@@ -1,11 +1,13 @@
 import type { ComponentType } from 'react';
 import { MealDayScreen } from './food/MealDayScreen';
+import { ExerciseScreen } from './progress/ExerciseScreen';
 import { ProgressScreen } from './progress/ProgressScreen';
 import { ComponentsScreen } from './settings/ComponentsScreen';
 import { SettingsScreen } from './settings/SettingsScreen';
 import { DayEditScreen } from './training/DayEditScreen';
 import { DayScreen } from './training/DayScreen';
 import { MonthScreen } from './training/MonthScreen';
+import { ReviewScreen } from './training/ReviewScreen';
 import { SessionScreen } from './training/SessionScreen';
 
 interface ScreenDef {
@@ -18,7 +20,9 @@ export const SCREENS = {
   day: { title: 'Día', component: DayScreen },
   dayEdit: { title: 'Editar día', component: DayEditScreen },
   session: { title: 'Sesión', component: SessionScreen },
+  review: { title: 'Revisión del mes', component: ReviewScreen },
   progress: { title: 'Progreso', component: ProgressScreen },
+  exercise: { title: 'Ejercicio', component: ExerciseScreen },
   meals: { title: 'Comidas', component: MealDayScreen },
   settings: { title: 'Ajustes', component: SettingsScreen },
   components: { title: 'Componentes', component: ComponentsScreen },

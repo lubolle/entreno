@@ -1,6 +1,6 @@
 # 02 · Diseño
 
-> Estado: **v5 — fases 0–4 implementadas (incluye §4.10)**
+> Estado: **v5 — fases 0–5 implementadas (incluye §4.10)**
 
 ## 1. Stack
 

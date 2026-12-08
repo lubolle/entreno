@@ -2,22 +2,26 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { listDays } from '../../../data/repo/days';
 import { db } from '../../../data/db';
-import { dayStats, getActiveSession, type DayStats } from '../../../data/repo/sessions';
+import { getActiveSession, sessionsForDays } from '../../../data/repo/sessions';
 import type { Day } from '../../../data/types';
+import { csvFileName, monthCsvRows, toCsvFile } from '../../../domain/exportCsv';
+import { dayProgress, type DayProgress } from '../../../domain/metrics';
 import { monthLabel, shiftMonth, shortDate, timeOfDay, toMonth } from '../../../domain/dates';
 import { blocksOf } from '../../../domain/plan';
-import { BlockBadge, Button, EmptyState, Icon } from '../../components';
-import { useSessionState } from '../../hooks';
+import { downloadFile } from '../../download';
+import { BlockBadge, Button, EmptyState, Icon, ProgressBar } from '../../components';
+import { useSessionState, useSettings } from '../../hooks';
 import { useNav } from '../../nav';
 import { ImportDaySheet } from './ImportDaySheet';
 
-function statsLabel(stats: DayStats | undefined): string {
-  if (!stats?.count) return 'Sin sesiones todavía';
-  const sessions = `${stats.count} ${stats.count === 1 ? 'sesión' : 'sesiones'}`;
-  return stats.lastDate ? `${sessions} · última ${shortDate(stats.lastDate)}` : sessions;
+function statsLabel(progress: DayProgress): string {
+  if (!progress.sessions) return 'Sin sesiones todavía';
+  const sessions = `${progress.sessions} ${progress.sessions === 1 ? 'sesión' : 'sesiones'}`;
+  return progress.lastDate ? `${sessions} · última ${shortDate(progress.lastDate)}` : sessions;
 }
 
-function DayCard({ day, stats, onOpen }: { day: Day; stats?: DayStats; onOpen: () => void }) {
+function DayCard({ day, progress, onOpen }: { day: Day; progress: DayProgress; onOpen: () => void }) {
+  const percent = progress.total ? Math.round((progress.done / progress.total) * 100) : 0;
   return (
     <button type="button" className="card day-card" onClick={onOpen}>
       <span className="day-card__head">
@@ -30,8 +34,11 @@ function DayCard({ day, stats, onOpen }: { day: Day; stats?: DayStats; onOpen: (
         ))}
       </span>
       <span className="muted">
-        {day.items.length} ejercicios · {statsLabel(stats)}
+        {day.items.length} ejercicios · {statsLabel(progress)}
       </span>
+      {progress.total > 0 && (
+        <ProgressBar label="Ejercicios completados" value={progress.done} max={progress.total} caption={`${percent} %`} tone="ok" />
+      )}
     </button>
   );
 }
@@ -42,8 +49,14 @@ export function MonthScreen() {
   const [month, setMonth] = useSessionState('entreno.month', toMonth());
   const [importing, setImporting] = useState(false);
 
-  const days = useLiveQuery(() => listDays(month), [month]);
-  const stats = useLiveQuery(() => dayStats((days ?? []).map((d) => d.id!)), [days]);
+  // Días y sesiones juntos, para no mostrar ni exportar días sin sus sesiones mientras cargan.
+  const data = useLiveQuery(async () => {
+    const days = await listDays(month);
+    return { days, sessions: await sessionsForDays(days.map((d) => d.id!)) };
+  }, [month]);
+  const days = data?.days;
+  const sessions = data?.sessions ?? [];
+  const settings = useSettings();
   const active = useLiveQuery(async () => {
     const session = await getActiveSession();
     return session && { session, day: await db.days.get(session.dayId) };
@@ -84,13 +97,28 @@ export function MonthScreen() {
       )}
 
       {days?.map((day) => (
-        <DayCard key={day.id} day={day} stats={stats?.get(day.id!)} onOpen={() => openDay(day.id!)} />
+        <DayCard key={day.id} day={day} progress={dayProgress(day, sessions)} onOpen={() => openDay(day.id!)} />
       ))}
 
       {days && (
         <Button variant="primary" icon="plus" block onClick={() => setImporting(true)}>
           Importar día
         </Button>
+      )}
+
+      {days && days.length > 0 && (
+        <div className="row">
+          <Button icon="chart" block onClick={() => push({ screen: 'review', params: { month } })}>
+            Revisión del mes
+          </Button>
+          <Button
+            icon="download"
+            block
+            onClick={() => downloadFile(csvFileName(month), toCsvFile(monthCsvRows(days, sessions, settings.sessionColumns)))}
+          >
+            Exportar mes
+          </Button>
+        </div>
       )}
 
       <ImportDaySheet

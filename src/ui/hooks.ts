@@ -1,4 +1,6 @@
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
+import { DEFAULT_SETTINGS, getSettings, type Settings } from '../data/repo/settings';
 
 /** Estado que sobrevive a que la pantalla se desmonte, mientras dure la pestaña del navegador. */
 export function useSessionState(key: string, initial: string): [string, (value: string) => void] {
@@ -18,4 +20,9 @@ export function useSessionState(key: string, initial: string): [string, (value: 
     }
   };
   return [value, update];
+}
+
+/** Ajustes con sus valores por defecto mientras cargan. */
+export function useSettings(): Settings {
+  return useLiveQuery(getSettings) ?? DEFAULT_SETTINGS;
 }

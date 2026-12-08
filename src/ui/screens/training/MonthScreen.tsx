@@ -1,9 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { listDays } from '../../../data/repo/days';
-import { dayStats, type DayStats } from '../../../data/repo/sessions';
+import { db } from '../../../data/db';
+import { dayStats, getActiveSession, type DayStats } from '../../../data/repo/sessions';
 import type { Day } from '../../../data/types';
-import { monthLabel, shiftMonth, shortDate, toMonth } from '../../../domain/dates';
+import { monthLabel, shiftMonth, shortDate, timeOfDay, toMonth } from '../../../domain/dates';
 import { blocksOf } from '../../../domain/plan';
 import { BlockBadge, Button, EmptyState, Icon } from '../../components';
 import { useSessionState } from '../../hooks';
@@ -43,11 +44,33 @@ export function MonthScreen() {
 
   const days = useLiveQuery(() => listDays(month), [month]);
   const stats = useLiveQuery(() => dayStats((days ?? []).map((d) => d.id!)), [days]);
+  const active = useLiveQuery(async () => {
+    const session = await getActiveSession();
+    return session && { session, day: await db.days.get(session.dayId) };
+  });
 
   const openDay = (id: number) => push({ screen: 'day', params: { dayId: id } });
 
   return (
     <div className="stack">
+      {active && (
+        <button
+          type="button"
+          className="card active-session"
+          onClick={() => push({ screen: 'session', params: { sessionId: active.session.id } })}
+        >
+          <span>
+            <strong>Sesión en curso</strong>
+            <small>
+              {active.day?.name ?? 'Día eliminado'} · S{active.session.number} · empezada {timeOfDay(active.session.startedAt)}
+            </small>
+          </span>
+          <span className="active-session__cta">
+            Continuar <Icon name="chevron" size={18} />
+          </span>
+        </button>
+      )}
+
       <div className="month-nav">
         <Button variant="ghost" icon="back" aria-label="Mes anterior" onClick={() => setMonth(shiftMonth(month, -1))} />
         <h2>{monthLabel(month)}</h2>

@@ -6,6 +6,7 @@ import { SettingsScreen } from './settings/SettingsScreen';
 import { DayEditScreen } from './training/DayEditScreen';
 import { DayScreen } from './training/DayScreen';
 import { MonthScreen } from './training/MonthScreen';
+import { SessionScreen } from './training/SessionScreen';
 
 interface ScreenDef {
   title: string;
@@ -16,6 +17,7 @@ export const SCREENS = {
   month: { title: 'Entreno', component: MonthScreen },
   day: { title: 'Día', component: DayScreen },
   dayEdit: { title: 'Editar día', component: DayEditScreen },
+  session: { title: 'Sesión', component: SessionScreen },
   progress: { title: 'Progreso', component: ProgressScreen },
   meals: { title: 'Comidas', component: MealDayScreen },
   settings: { title: 'Ajustes', component: SettingsScreen },

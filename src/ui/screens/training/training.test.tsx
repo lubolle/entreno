@@ -83,7 +83,7 @@ describe('Día', () => {
     fireEvent.click(screen.getByRole('button', { name: /Editar día/ }));
     await waitFor(() => expect(heading()).toHaveTextContent('Editar día'));
 
-    const card = screen.getByRole('article', { name: 'Turkish Get-Up' });
+    const card = await screen.findByRole('article', { name: 'Turkish Get-Up' });
     fireEvent.click(within(card).getByRole('button', { name: 'Eliminar ejercicio' }));
     fireEvent.click(screen.getByRole('button', { name: 'Agregar ejercicio' }));
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));

@@ -26,6 +26,11 @@ export function monthLabel(month: string): string {
   return `${name[0].toUpperCase()}${name.slice(1)} ${y}`;
 }
 
+/** "18:05" */
+export function timeOfDay(ms: number): string {
+  return new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false }).format(ms);
+}
+
 /** "12 nov" */
 export function shortDate(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);

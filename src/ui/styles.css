@@ -555,3 +555,155 @@ button {
   background: var(--surface-2);
   color: var(--text-2);
 }
+
+/* ---------- Formularios ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.field__label {
+  color: var(--text-2);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.field__hint {
+  color: var(--text-2);
+  font-size: 0.8rem;
+}
+
+.field-row {
+  display: flex;
+  gap: 10px;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  /* 16px evita el zoom automático de iOS al enfocar */
+  font: inherit;
+  font-size: 16px;
+}
+
+.input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.textarea {
+  min-height: 120px;
+  resize: vertical;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 13px;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+/* ---------- Avisos ---------- */
+.notice {
+  --tone: var(--accent);
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--tone) 10%, transparent);
+  font-size: 0.9rem;
+}
+
+ul.notice {
+  padding-left: 28px;
+}
+
+.notice--warn {
+  --tone: var(--warn);
+}
+
+.notice--error {
+  --tone: var(--danger);
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.choice legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.choice label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+
+.choice input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+/* ---------- Plan ---------- */
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.day-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.day-card:active {
+  transform: scale(0.99);
+}
+
+.day-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.day-card__head > svg {
+  color: var(--text-2);
+}
+
+.item-load {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-2);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.list__row--danger {
+  color: var(--danger);
+}
+
+.edit-row__footer {
+  justify-content: space-between;
+}
+
+.sheet--tall {
+  height: 92dvh;
+}

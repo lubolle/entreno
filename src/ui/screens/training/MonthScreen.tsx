@@ -1,17 +1,84 @@
-import { Button, EmptyState } from '../../components';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useState } from 'react';
+import { listDays } from '../../../data/repo/days';
+import { dayStats, type DayStats } from '../../../data/repo/sessions';
+import type { Day } from '../../../data/types';
+import { monthLabel, shiftMonth, shortDate, toMonth } from '../../../domain/dates';
+import { blocksOf } from '../../../domain/plan';
+import { BlockBadge, Button, EmptyState, Icon } from '../../components';
+import { useSessionState } from '../../hooks';
+import { useNav } from '../../nav';
+import { ImportDaySheet } from './ImportDaySheet';
 
-export function MonthScreen() {
+function statsLabel(stats: DayStats | undefined): string {
+  if (!stats?.count) return 'Sin sesiones todavía';
+  const sessions = `${stats.count} ${stats.count === 1 ? 'sesión' : 'sesiones'}`;
+  return stats.lastDate ? `${sessions} · última ${shortDate(stats.lastDate)}` : sessions;
+}
+
+function DayCard({ day, stats, onOpen }: { day: Day; stats?: DayStats; onOpen: () => void }) {
   return (
-    <EmptyState
-      icon="dumbbell"
-      title="Todavía no hay días cargados"
-      action={
-        <Button variant="primary" icon="plus" disabled>
-          Importar día (Fase 3)
+    <button type="button" className="card day-card" onClick={onOpen}>
+      <span className="day-card__head">
+        <h3>{day.name}</h3>
+        <Icon name="chevron" />
+      </span>
+      <span className="row wrap">
+        {blocksOf(day.items).map((b) => (
+          <BlockBadge key={b} name={b} />
+        ))}
+      </span>
+      <span className="muted">
+        {day.items.length} ejercicios · {statsLabel(stats)}
+      </span>
+    </button>
+  );
+}
+
+/** Inicio de Entreno: días del plan del mes (R3.1, R3.5). */
+export function MonthScreen() {
+  const { push } = useNav();
+  const [month, setMonth] = useSessionState('entreno.month', toMonth());
+  const [importing, setImporting] = useState(false);
+
+  const days = useLiveQuery(() => listDays(month), [month]);
+  const stats = useLiveQuery(() => dayStats((days ?? []).map((d) => d.id!)), [days]);
+
+  const openDay = (id: number) => push({ screen: 'day', params: { dayId: id } });
+
+  return (
+    <div className="stack">
+      <div className="month-nav">
+        <Button variant="ghost" icon="back" aria-label="Mes anterior" onClick={() => setMonth(shiftMonth(month, -1))} />
+        <h2>{monthLabel(month)}</h2>
+        <Button variant="ghost" icon="chevron" aria-label="Mes siguiente" onClick={() => setMonth(shiftMonth(month, 1))} />
+      </div>
+
+      {days && days.length === 0 && (
+        <EmptyState icon="dumbbell" title="No hay días cargados en este mes">
+          Importá cada día de tu rutina desde un CSV y lo vas a ver acá, agrupado por bloque.
+        </EmptyState>
+      )}
+
+      {days?.map((day) => (
+        <DayCard key={day.id} day={day} stats={stats?.get(day.id!)} onOpen={() => openDay(day.id!)} />
+      ))}
+
+      {days && (
+        <Button variant="primary" icon="plus" block onClick={() => setImporting(true)}>
+          Importar día
         </Button>
-      }
-    >
-      Importá cada día de tu rutina desde un CSV y vas a verlo acá, agrupado por bloque.
-    </EmptyState>
+      )}
+
+      <ImportDaySheet
+        open={importing}
+        month={month}
+        onClose={() => setImporting(false)}
+        onSaved={(id) => {
+          setImporting(false);
+          openDay(id);
+        }}
+      />
+    </div>
   );
 }

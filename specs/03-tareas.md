@@ -20,10 +20,10 @@
 - [x] T2.3 `storage.persist()`. — R10.2
 
 ## Fase 3 — Plan
-- [ ] T3.1 Pantalla Mes: selector de mes y tarjetas de días. — R3.1, R3.5
-- [ ] T3.2 Hoja Importar día: subir archivo / pegar texto, vista previa, mes + nombre, reemplazo. — R1.1, R1.7–R1.9
-- [ ] T3.3 Pantalla Día, vista Lista con bloques de color, chips y carga. — R3.2, R3.3
-- [ ] T3.4 Editar ítems (editar, agregar, eliminar, reordenar) con reinterpretación. — R2.4, R2.5
+- [x] T3.1 Pantalla Mes: selector de mes y tarjetas de días. — R3.1, R3.5
+- [x] T3.2 Hoja Importar día: subir archivo / pegar texto, vista previa, mes + nombre, reemplazo. — R1.1, R1.7–R1.9
+- [x] T3.3 Pantalla Día, vista Lista con bloques de color, chips y carga. — R3.2, R3.3
+- [x] T3.4 Editar ítems (editar, agregar, eliminar, reordenar) con reinterpretación. — R2.4, R2.5
 
 ## Fase 4 — Sesiones
 - [ ] T4.1 Iniciar sesión (numeración por día/mes) y restaurar sesión en curso. — R4.1, R4.7

@@ -9,12 +9,19 @@ interface SheetProps {
   children: ReactNode;
   /** Botones fijos al pie (p. ej. Cancelar / Guardar). */
   footer?: ReactNode;
+  /** Ocupa casi toda la pantalla (formularios largos como la importación). */
+  tall?: boolean;
 }
 
 /** Hoja modal que sube desde abajo. Se cierra con Escape, tocando el fondo o con la X. */
-export function Sheet({ open, title, onClose, children, footer }: SheetProps) {
+export function Sheet({ open, title, onClose, children, footer, tall }: SheetProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
+  // Por ref: si onClose cambia en cada render, el efecto no debe volver a correr y robar el foco.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -24,7 +31,7 @@ export function Sheet({ open, title, onClose, children, footer }: SheetProps) {
     panelRef.current?.focus();
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onCloseRef.current();
     };
     document.addEventListener('keydown', onKey);
     return () => {
@@ -32,7 +39,7 @@ export function Sheet({ open, title, onClose, children, footer }: SheetProps) {
       document.body.style.overflow = overflow;
       previous?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -40,7 +47,7 @@ export function Sheet({ open, title, onClose, children, footer }: SheetProps) {
     <div className="sheet-backdrop" onClick={onClose}>
       <div
         ref={panelRef}
-        className="sheet"
+        className={`sheet${tall ? ' sheet--tall' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

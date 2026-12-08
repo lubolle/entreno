@@ -23,6 +23,9 @@ interface NavValue {
   route: Route;
   /** Cantidad de pantallas apiladas sobre la raíz de la pestaña. */
   depth: number;
+  /** Título definido por la pantalla actual (useScreenTitle); si no, el del registro. */
+  screenTitle?: string;
+  setScreenTitle: (title: string | undefined) => void;
   selectTab: (tab: TabId) => void;
   push: (route: Route) => void;
   back: () => void;
@@ -50,15 +53,20 @@ const emptyStacks = (): Stacks => ({ entreno: [], progreso: [], comidas: [], aju
 export function NavProvider({ children }: { children: ReactNode }) {
   const [tab, setTab] = useState<TabId>(readTab);
   const [stacks, setStacks] = useState<Stacks>(emptyStacks);
+  const [screenTitle, setScreenTitle] = useState<string>();
 
   useEffect(() => {
-    const onPop = () => setStacks((s) => (s[tab].length ? { ...s, [tab]: s[tab].slice(0, -1) } : s));
+    const onPop = () => {
+      setScreenTitle(undefined);
+      setStacks((s) => (s[tab].length ? { ...s, [tab]: s[tab].slice(0, -1) } : s));
+    };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, [tab]);
 
   const selectTab = useCallback(
     (next: TabId) => {
+      setScreenTitle(undefined);
       if (next === tab) {
         // Tocar la pestaña activa vuelve a su raíz.
         setStacks((s) => ({ ...s, [next]: [] }));
@@ -77,6 +85,7 @@ export function NavProvider({ children }: { children: ReactNode }) {
   const push = useCallback(
     (route: Route) => {
       window.history.pushState({ nav: true }, '');
+      setScreenTitle(undefined);
       setStacks((s) => ({ ...s, [tab]: [...s[tab], route] }));
     },
     [tab],
@@ -89,10 +98,27 @@ export function NavProvider({ children }: { children: ReactNode }) {
   const value = useMemo<NavValue>(() => {
     const stack = stacks[tab];
     const root = TABS.find((t) => t.id === tab)!.root;
-    return { tab, route: stack.at(-1) ?? { screen: root }, depth: stack.length, selectTab, push, back };
-  }, [tab, stacks, selectTab, push, back]);
+    return {
+      tab,
+      route: stack.at(-1) ?? { screen: root },
+      depth: stack.length,
+      screenTitle,
+      setScreenTitle,
+      selectTab,
+      push,
+      back,
+    };
+  }, [tab, stacks, screenTitle, selectTab, push, back]);
 
   return <NavContext.Provider value={value}>{children}</NavContext.Provider>;
+}
+
+/** Permite que una pantalla muestre un título propio en la barra superior (p. ej. el nombre del día). */
+export function useScreenTitle(title: string | undefined) {
+  const { setScreenTitle } = useNav();
+  useEffect(() => {
+    if (title) setScreenTitle(title);
+  }, [title, setScreenTitle]);
 }
 
 export function useNav(): NavValue {

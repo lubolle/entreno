@@ -3,6 +3,8 @@ import { MealDayScreen } from './food/MealDayScreen';
 import { ProgressScreen } from './progress/ProgressScreen';
 import { ComponentsScreen } from './settings/ComponentsScreen';
 import { SettingsScreen } from './settings/SettingsScreen';
+import { DayEditScreen } from './training/DayEditScreen';
+import { DayScreen } from './training/DayScreen';
 import { MonthScreen } from './training/MonthScreen';
 
 interface ScreenDef {
@@ -12,6 +14,8 @@ interface ScreenDef {
 
 export const SCREENS = {
   month: { title: 'Entreno', component: MonthScreen },
+  day: { title: 'Día', component: DayScreen },
+  dayEdit: { title: 'Editar día', component: DayEditScreen },
   progress: { title: 'Progreso', component: ProgressScreen },
   meals: { title: 'Comidas', component: MealDayScreen },
   settings: { title: 'Ajustes', component: SettingsScreen },

@@ -33,6 +33,11 @@
 - [x] T4.5 Finalizar sesión, resumen, nota general; editar/eliminar sesiones pasadas. — R4.8–R4.10
 - [x] T4.6 Vista Grilla del día (S1…N, mínimo 4 columnas). — R3.4, R3.4.1
 
+### Cambios v5 (después de la primera prueba)
+- [x] T4.7 OK completa todas las series con la carga base; deshacer las desmarca. — R4.3, R4.5.2
+- [x] T4.8 Completar todas las series indicadas marca el ítem hecho (OK o "con cambios"). — R4.5.1
+- [x] T4.9 Dos descansos (entre series 30 s / entre ejercicios 1 min) con disparo automático, editables desde la sesión y guardados en ajustes. — R4.6.1–R4.6.3
+
 ## Fase 5 — Evolución y revisión
 - [ ] T5.1 `metrics.ts` + tests (historial, récords, adherencia, e1RM). — R5.2–R5.4
 - [ ] T5.2 Progreso: lista de ejercicios, detalle con gráfico SVG y tabla, unir ejercicios. — R5.1–R5.3

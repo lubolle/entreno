@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest';
 import type { ItemResult, PlanItem, Session } from '../data/types';
 import { draftItem } from './importDay';
 import {
+  applySets,
   formatResult,
   gridColumns,
   nextSessionNumber,
   prefillSets,
   previousResult,
+  restAfterSet,
+  restSeconds,
   resultMaxKg,
-  statusFromSets,
   summarizeSession,
   toggleOk,
 } from './session';
@@ -47,28 +49,135 @@ const done = (i: PlanItem, kg: number[], note?: string): ItemResult => ({
   ...(note && { note }),
 });
 
+const pending = (i: PlanItem, extra: Partial<ItemResult> = {}): ItemResult => ({
+  itemUid: i.uid,
+  exerciseId: i.exerciseId,
+  status: 'pending',
+  asPlanned: false,
+  ...extra,
+});
+
+const planSets = (done: boolean) => Array.from({ length: 4 }, () => ({ kg: 16, reps: 5, done }));
+
 describe('toggleOk', () => {
-  it('marca como hecho con la carga base y deshace conservando la nota', () => {
-    const ok = toggleOk({ itemUid: 'a', exerciseId: 1, status: 'pending', asPlanned: false, note: 'n' }, clean);
-    expect(ok).toEqual({ itemUid: 'a', exerciseId: 1, status: 'done', asPlanned: true, load: clean.baseLoad, note: 'n' });
-    expect(toggleOk(ok, clean)).toEqual({ itemUid: 'a', exerciseId: 1, status: 'pending', asPlanned: false, note: 'n' });
+  it('marca hecho y completa todas las series del plan con la carga base', () => {
+    const ok = toggleOk(pending(clean, { note: 'n' }), clean);
+    expect(ok).toEqual({
+      itemUid: 'a',
+      exerciseId: 1,
+      status: 'done',
+      asPlanned: true,
+      load: clean.baseLoad,
+      note: 'n',
+      sets: planSets(true),
+    });
   });
 
-  it('sobre un resultado cambiado vuelve a "según lo planeado"', () => {
-    expect(toggleOk(done(clean, [12]), clean)).toMatchObject({ asPlanned: true, load: clean.baseLoad });
+  it('deshacer vuelve a pendiente y desmarca las series conservando sus valores', () => {
+    const undone = toggleOk(toggleOk(pending(clean, { note: 'n' }), clean), clean);
+    expect(undone).toMatchObject({ status: 'pending', asPlanned: false, note: 'n', sets: planSets(false) });
+  });
+
+  it('con series ya editadas las completa conservando los valores (hecho con cambios)', () => {
+    const edited = pending(clean, { sets: [{ kg: 20, reps: 5, done: true }, ...planSets(false).slice(1)] });
+    const ok = toggleOk(edited, clean);
+    expect(ok.status).toBe('done');
+    expect(ok.asPlanned).toBe(false);
+    expect(ok.sets?.map((s) => [s.kg, s.done])).toEqual([
+      [20, true],
+      [16, true],
+      [16, true],
+      [16, true],
+    ]);
+  });
+
+  it('después de "Cambiar" a otra carga, OK la usa y no queda como "según lo planeado"', () => {
+    const changed = pending(clean, { load: { kind: 'kg', kg: [12], equipment: 'KB' } });
+    const ok = toggleOk(changed, clean);
+    expect(ok).toMatchObject({ status: 'done', asPlanned: false, load: changed.load });
+    expect(ok.sets?.every((s) => s.kg === 12 && s.done)).toBe(true);
+  });
+
+  it('sobre un ítem hecho con cambios, lo vuelve a pendiente', () => {
+    expect(toggleOk(done(clean, [12]), clean).status).toBe('pending');
+  });
+});
+
+describe('applySets', () => {
+  it('completar las series indicadas como el plan deja el ítem en OK', () => {
+    const result = applySets(pending(clean), clean, planSets(true));
+    expect(result).toMatchObject({ status: 'done', asPlanned: true, load: clean.baseLoad });
+  });
+
+  it('completar con otros valores deja "hecho con cambios" y la carga sale de las series', () => {
+    const sets = [...planSets(true).slice(0, 3), { kg: 20, reps: 4, done: true }];
+    const result = applySets(toggleOk(pending(clean), clean), clean, sets);
+    expect(result.status).toBe('done');
+    expect(result.asPlanned).toBe(false);
+    expect(result.load).toBeUndefined();
+    expect(formatResult(result)).toBe('16–20 kg · 5/5/5/4');
+    expect(resultMaxKg(result)).toBe(20);
+  });
+
+  it('algunas series → parcial; desmarcar todas → pendiente', () => {
+    const partial = applySets(pending(clean), clean, [{ kg: 16, reps: 5, done: true }, ...planSets(false).slice(1)]);
+    expect(partial.status).toBe('partial');
+    expect(applySets(partial, clean, planSets(false)).status).toBe('pending');
+  });
+
+  it('si nunca se marcó una serie, respeta el estado de "Cambiar"', () => {
+    const changed = done(clean, [12]);
+    expect(applySets(changed, clean, planSets(false)).status).toBe('done');
+  });
+
+  it('si se quitaron series, alcanza con completar las que quedan', () => {
+    expect(applySets(pending(clean), clean, planSets(true).slice(0, 3)).status).toBe('done');
+  });
+
+  it('conserva una carga doble (2 KB) que las series no representan', () => {
+    const twoKb = done(thruster, [16, 16]);
+    const sets = Array.from({ length: 4 }, () => ({ kg: 16, reps: 8, done: true }));
+    expect(applySets(twoKb, thruster, sets).load).toEqual(twoKb.load);
+  });
+});
+
+describe('descansos', () => {
+  const rest = { betweenSets: 30, betweenExercises: 60 };
+
+  it('entre series hasta la última, y entre ejercicios al completar', () => {
+    const sets = planSets(false);
+    sets[0].done = true;
+    expect(restAfterSet(clean, sets)).toBe('sets');
+    expect(restAfterSet(clean, planSets(true))).toBe('exercises');
+  });
+
+  it('la prescripción reemplaza el descanso entre series', () => {
+    const paddle = item('p', 3, "4x2' (1' desc)", '');
+    expect(restSeconds('sets', paddle, rest)).toBe(60);
+    expect(restSeconds('sets', clean, rest)).toBe(30);
+    expect(restSeconds('exercises', paddle, rest)).toBe(60);
   });
 });
 
 describe('formatResult', () => {
   it('cubre cada estado', () => {
     expect(formatResult({ itemUid: 'a', exerciseId: 1, status: 'pending', asPlanned: false })).toBe('');
-    expect(formatResult(toggleOk({ itemUid: 'a', exerciseId: 1, status: 'pending', asPlanned: false }, clean))).toBe('ok');
+    expect(formatResult(toggleOk(pending(clean), clean))).toBe('ok');
     expect(formatResult(done(clean, [16], 'solo una kb'))).toBe('16 kg · solo una kb');
     expect(formatResult(done(thruster, [16, 15]))).toBe('16 + 15 kg');
     expect(formatResult({ itemUid: 'a', exerciseId: 1, status: 'skipped', asPlanned: false, note: 'dolor' })).toBe('salteado · dolor');
     expect(
       formatResult({ itemUid: 'a', exerciseId: 1, status: 'partial', asPlanned: false, sets: [{ done: true }, { done: false }] }),
     ).toBe('parcial · 1/2 series');
+    expect(
+      formatResult({
+        itemUid: 'a',
+        exerciseId: 1,
+        status: 'partial',
+        asPlanned: false,
+        sets: [{ kg: 16, reps: 5, done: true }, { kg: 16, reps: 5, done: false }],
+      }),
+    ).toBe('parcial · 16 kg · 1/2 series');
   });
 });
 
@@ -102,12 +211,6 @@ describe('series', () => {
     const sets = [{ kg: 20, reps: 3, done: true }];
     expect(prefillSets(clean, { ...done(clean, [12]), sets })).toBe(sets);
     expect(prefillSets(clean, done(clean, [12]))[0].kg).toBe(12);
-  });
-
-  it('deriva el estado', () => {
-    expect(statusFromSets([{ done: true }, { done: true }])).toBe('done');
-    expect(statusFromSets([{ done: true }, { done: false }])).toBe('partial');
-    expect(statusFromSets([{ done: false }])).toBe('pending');
   });
 
   it('resultMaxKg considera carga y series hechas', () => {

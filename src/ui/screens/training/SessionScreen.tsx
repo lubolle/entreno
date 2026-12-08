@@ -6,13 +6,23 @@ import type { Day, ItemResult, PlanItem, Session } from '../../../data/types';
 import { formatKg, formatLoad } from '../../../domain/load';
 import { groupByBlock } from '../../../domain/plan';
 import { formatPrescription } from '../../../domain/prescription';
-import { formatResult, previousResult, resultFor, summarizeSession, toggleOk, type PreviousResult } from '../../../domain/session';
+import {
+  formatResult,
+  previousResult,
+  restSeconds,
+  resultFor,
+  summarizeSession,
+  toggleOk,
+  type PreviousResult,
+  type RestKind,
+} from '../../../domain/session';
 import { timeOfDay } from '../../../domain/dates';
-import { intervalPlanFor } from '../../../domain/timer';
+import { formatRest, intervalPlanFor } from '../../../domain/timer';
 import { blockStyle } from '../../blocks';
 import { BlockBadge, Button, Chip, EmptyState, Field, Icon, Sheet } from '../../components';
 import { useSettings } from '../../hooks';
 import { useNav, useScreenTitle } from '../../nav';
+import { RestSheet } from './RestSheet';
 import { ResultSheet } from './ResultSheet';
 import { SetsSheet } from './SetsSheet';
 import { TimerBar } from './TimerBar';
@@ -43,10 +53,23 @@ function SessionView({ session, day }: { session: Session; day: Day }) {
   const [changing, setChanging] = useState<PlanItem>();
   const [detailing, setDetailing] = useState<PlanItem>();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [editingRest, setEditingRest] = useState(false);
   const [notes, setNotes] = useState(session.notes ?? '');
 
   const save = (result: ItemResult) => saveResult(session.id!, result);
-  const restFor = (item: PlanItem) => (item.prescription.restMin ? item.prescription.restMin * 60 : settings.defaultRestSec);
+  const rest = { betweenSets: settings.restBetweenSetsSec, betweenExercises: settings.restBetweenExercisesSec };
+
+  /** Descanso automático (R4.6.2); no en sesiones ya finalizadas que se están corrigiendo. */
+  function startRest(kind: RestKind, item: PlanItem) {
+    if (finished) return;
+    timer.startRest(restSeconds(kind, item, rest), kind === 'sets' ? 'Descanso entre series' : 'Descanso entre ejercicios');
+  }
+
+  function tapOk(item: PlanItem) {
+    const next = toggleOk(resultFor(session, item), item);
+    void save(next);
+    if (next.status === 'done') startRest('exercises', item);
+  }
 
   async function finish() {
     await updateSessionInfo(session.id!, { notes: notes.trim() || undefined });
@@ -89,7 +112,7 @@ function SessionView({ session, day }: { session: Session; day: Day }) {
               item={item}
               result={resultFor(session, item)}
               previous={previousResult(daySessions, session, item)}
-              onToggleOk={() => save(toggleOk(resultFor(session, item), item))}
+              onToggleOk={() => tapOk(item)}
               onChange={() => setChanging(item)}
               onSets={() => setDetailing(item)}
               onInterval={
@@ -123,8 +146,19 @@ function SessionView({ session, day }: { session: Session; day: Day }) {
         </div>
       ) : (
         <>
-          <Button icon="timer" block onClick={() => timer.startRest(settings.defaultRestSec)}>
-            Descanso {settings.defaultRestSec} s
+          <div className="card rest-card">
+            <span>
+              <strong>Descansos</strong>
+              <small>
+                {formatRest(rest.betweenSets)} entre series · {formatRest(rest.betweenExercises)} entre ejercicios
+              </small>
+            </span>
+            <Button size="sm" onClick={() => setEditingRest(true)}>
+              Cambiar
+            </Button>
+          </div>
+          <Button icon="timer" block onClick={() => timer.startRest(rest.betweenExercises, 'Descanso entre ejercicios')}>
+            Descanso {formatRest(rest.betweenExercises)}
           </Button>
           <div className="row">
             <Button variant="danger" block onClick={() => setConfirmDelete(true)}>
@@ -155,11 +189,13 @@ function SessionView({ session, day }: { session: Session; day: Day }) {
           item={detailing}
           result={resultFor(session, detailing)}
           onSave={save}
-          onSetDone={() => !finished && timer.startRest(restFor(detailing))}
+          onSetDone={(kind) => startRest(kind, detailing)}
           onClose={() => setDetailing(undefined)}
           timer={<TimerBar timer={timer} />}
         />
       )}
+
+      {editingRest && <RestSheet settings={settings} onClose={() => setEditingRest(false)} />}
 
       <Sheet
         open={confirmDelete}
@@ -191,7 +227,8 @@ interface SessionItemCardProps {
 }
 
 function SessionItemCard({ item, result, previous, onToggleOk, onChange, onSets, onInterval }: SessionItemCardProps) {
-  const okActive = result.status === 'done' && result.asPlanned;
+  // Activo siempre que esté hecho, con OK o completando las series (R4.5.2).
+  const okActive = result.status === 'done';
   const recorded = formatResult(result);
   const doneSets = result.sets?.filter((s) => s.done).length ?? 0;
   const load = formatLoad(item.baseLoad) || item.baseLoadText;

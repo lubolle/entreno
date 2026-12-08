@@ -15,13 +15,73 @@ export function nextSessionNumber(sessions: Pick<Session, 'number'>[]): number {
   return sessions.reduce((max, s) => Math.max(max, s.number), 0) + 1;
 }
 
-/** "OK" en un toque (R4.3). Tocar de nuevo deshace, conservando nota y series. */
-export function toggleOk(result: ItemResult, item: Pick<PlanItem, 'baseLoad'>): ItemResult {
-  if (result.status === 'done' && result.asPlanned) {
-    const { load: _load, ...rest } = result;
-    return { ...rest, status: 'pending', asPlanned: false };
+type PlanRef = Pick<PlanItem, 'prescription' | 'baseLoad'>;
+
+const sameLoad = (a: Load, b: Load) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * "OK" en un toque (R4.3): marca el ítem hecho y todas sus series completadas (las del plan, o las ya cargadas).
+ * Si ya estaba hecho, vuelve a pendiente y desmarca las series conservando sus valores.
+ */
+export function toggleOk(result: ItemResult, item: PlanRef): ItemResult {
+  if (result.status === 'done') {
+    const sets = result.sets?.map((s) => ({ ...s, done: false }));
+    return { ...result, status: 'pending', asPlanned: false, ...(sets && { sets }) };
   }
-  return { ...result, status: 'done', asPlanned: true, load: item.baseLoad };
+  const sets = prefillSets(item, result).map((s) => ({ ...s, done: true }));
+  const asPlanned = setsMatchPlan(sets, item) && (!result.load || sameLoad(result.load, item.baseLoad));
+  return { ...result, status: 'done', asPlanned, sets, ...(asPlanned && { load: item.baseLoad }) };
+}
+
+/** Las series coinciden con lo planeado: misma cantidad, carga base y reps/tiempo de la prescripción. */
+export function setsMatchPlan(sets: SetDetail[], item: PlanRef): boolean {
+  const plan = prefillSets(item);
+  return (
+    sets.length === plan.length &&
+    sets.every((s, i) => s.kg === plan[i].kg && s.reps === plan[i].reps && s.seconds === plan[i].seconds)
+  );
+}
+
+/** Cantidad de series a completar: las indicadas, o todas si se quitaron series. */
+const requiredSets = (item: PlanRef, sets: SetDetail[]) => Math.min(item.prescription.sets ?? 1, sets.length);
+
+/**
+ * Aplica un cambio del detalle de series (R4.5.1): completar las series indicadas marca el ítem hecho
+ * (como "OK" si coincide con el plan); algunas, parcial. Si nunca se marcó una serie, se respeta el estado previo
+ * (p. ej. hecho desde "Cambiar").
+ */
+export function applySets(result: ItemResult, item: PlanRef, sets: SetDetail[]): ItemResult {
+  const done = sets.filter((s) => s.done).length;
+  const hadMarked = result.sets?.some((s) => s.done) ?? false;
+  let status: ResultStatus;
+  if (done === 0) status = hadMarked ? 'pending' : result.status;
+  else status = done >= requiredSets(item, sets) ? 'done' : 'partial';
+
+  const asPlanned =
+    status === 'done' &&
+    sets.every((s) => s.done) &&
+    setsMatchPlan(sets, item) &&
+    (!result.load || sameLoad(result.load, item.baseLoad));
+
+  // Con kg por serie, la carga sale de las series; se conserva una carga doble (2 KB) que las series no representan.
+  const { load, ...rest } = result;
+  const setsHaveKg = sets.some((s) => s.kg !== undefined);
+  const twoLoads = load?.kind === 'kg' && load.kg.length > 1;
+  const nextLoad = asPlanned ? item.baseLoad : setsHaveKg && !twoLoads ? undefined : load;
+  return { ...rest, sets, status, asPlanned, ...(nextLoad && { load: nextLoad }) };
+}
+
+export type RestKind = 'sets' | 'exercises';
+
+/** Descanso que corresponde después de marcar una serie (R4.6.2): entre series, o entre ejercicios si fue la última. */
+export function restAfterSet(item: PlanRef, sets: SetDetail[]): RestKind {
+  return sets.filter((s) => s.done).length >= requiredSets(item, sets) ? 'exercises' : 'sets';
+}
+
+/** Segundos de descanso; un descanso indicado en la prescripción ("(1' desc)") reemplaza al de entre series. */
+export function restSeconds(kind: RestKind, item: PlanRef, rest: { betweenSets: number; betweenExercises: number }): number {
+  if (kind === 'exercises') return rest.betweenExercises;
+  return item.prescription.restMin ? item.prescription.restMin * 60 : rest.betweenSets;
 }
 
 export function loadMaxKg(load?: Load): number | undefined {
@@ -50,16 +110,34 @@ export function shortLoad(load: Load): string {
   }
 }
 
-/** Texto de un resultado para "Anterior" y la grilla: "ok", "16 kg · solo una kb", "salteado". */
+/** Carga de las series hechas: "16 kg" o "12–16 kg". */
+function setsKgLabel(sets: SetDetail[]): string {
+  const kg = [...new Set(sets.map((s) => s.kg).filter((v): v is number => v !== undefined))].sort((a, b) => a - b);
+  if (!kg.length) return '';
+  return kg.length === 1 ? `${formatKg(kg[0])} kg` : `${formatKg(kg[0])}–${formatKg(kg.at(-1)!)} kg`;
+}
+
+/**
+ * Texto de un resultado para "Anterior" y la grilla: "ok", "16 kg · solo una kb", "20 kg · 5/5/5/4",
+ * "parcial · 16 kg · 2/4 series", "salteado".
+ */
 export function formatResult(result: ItemResult): string {
   if (result.status === 'pending') return '';
   const parts: string[] = [];
-  if (result.status === 'skipped') parts.push('salteado');
-  if (result.status === 'partial') parts.push('parcial');
-  if (result.status !== 'skipped') {
-    if (result.asPlanned) parts.push('ok');
-    else if (result.load && result.load.kind !== 'none') parts.push(shortLoad(result.load));
-    else if (result.sets?.length) parts.push(`${result.sets.filter((s) => s.done).length}/${result.sets.length} series`);
+  if (result.status === 'skipped') {
+    parts.push('salteado');
+  } else {
+    const sets = result.sets ?? [];
+    const doneSets = sets.filter((s) => s.done);
+    if (result.status === 'partial') parts.push('parcial');
+    if (result.asPlanned) {
+      parts.push('ok');
+    } else {
+      const load = result.load && result.load.kind !== 'none' ? shortLoad(result.load) : setsKgLabel(doneSets);
+      if (load) parts.push(load);
+      if (result.status === 'partial' && sets.length) parts.push(`${doneSets.length}/${sets.length} series`);
+      else if (doneSets.some((s) => s.reps !== undefined)) parts.push(doneSets.map((s) => s.reps ?? '–').join('/'));
+    }
   }
   if (result.note) parts.push(result.note);
   return parts.join(' · ') || 'hecho';
@@ -82,23 +160,16 @@ export function previousResult(sessions: Session[], current: Pick<Session, 'id' 
 }
 
 /** Series precargadas desde la prescripción y la carga (R4.5): 4x5 a 16 kg → 4 filas de 5 reps a 16 kg. */
-export function prefillSets(item: Pick<PlanItem, 'prescription' | 'baseLoad'>, result: ItemResult): SetDetail[] {
-  if (result.sets?.length) return result.sets;
+export function prefillSets(item: PlanRef, result?: Pick<ItemResult, 'sets' | 'load'>): SetDetail[] {
+  if (result?.sets?.length) return result.sets;
   const { sets = 1, reps, minutes } = item.prescription;
-  const kg = loadMaxKg(result.load ?? item.baseLoad);
+  const kg = loadMaxKg(result?.load ?? item.baseLoad);
   return Array.from({ length: sets }, () => ({
     ...(kg !== undefined && { kg }),
     ...(reps !== undefined && { reps }),
     ...(minutes !== undefined && { seconds: minutes * 60 }),
     done: false,
   }));
-}
-
-/** Estado según las series: todas hechas → hecho; algunas → parcial; ninguna → pendiente. */
-export function statusFromSets(sets: SetDetail[]): ResultStatus {
-  const done = sets.filter((s) => s.done).length;
-  if (!sets.length || done === 0) return 'pending';
-  return done === sets.length ? 'done' : 'partial';
 }
 
 export interface SessionSummary {

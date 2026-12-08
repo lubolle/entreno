@@ -1,14 +1,14 @@
 import { useState, type ReactNode } from 'react';
 import type { ItemResult, PlanItem, SetDetail } from '../../../data/types';
-import { prefillSets, statusFromSets } from '../../../domain/session';
+import { applySets, prefillSets, restAfterSet, type RestKind } from '../../../domain/session';
 import { Button, Sheet } from '../../components';
 
 interface SetsSheetProps {
   item: PlanItem;
   result: ItemResult;
   onSave: (result: ItemResult) => void;
-  /** Al marcar una serie como hecha (arranca el descanso). */
-  onSetDone: () => void;
+  /** Al marcar una serie como hecha, con el descanso que corresponde (R4.6.2). */
+  onSetDone: (rest: RestKind) => void;
   onClose: () => void;
   /** Temporizador visible dentro de la hoja. */
   timer?: ReactNode;
@@ -16,23 +16,23 @@ interface SetsSheetProps {
 
 const parseNumber = (value: string) => (value.trim() === '' ? undefined : Number(value.replace(',', '.')));
 
-/** Detalle serie por serie (R4.5). Cada cambio se guarda al momento. */
+/** Detalle serie por serie (R4.5). Cada cambio se guarda al momento; completar las indicadas marca el ítem (R4.5.1). */
 export function SetsSheet({ item, result, onSave, onSetDone, onClose, timer }: SetsSheetProps) {
   const [sets, setSets] = useState<SetDetail[]>(() => prefillSets(item, result));
   const timed = sets.some((s) => s.seconds !== undefined) && !sets.some((s) => s.reps !== undefined);
 
   function commit(next: SetDetail[]) {
     setSets(next);
-    const derived = statusFromSets(next);
-    onSave({ ...result, sets: next, status: derived === 'pending' ? result.status : derived });
+    onSave(applySets(result, item, next));
+    return next;
   }
 
   const update = (index: number, patch: Partial<SetDetail>) => commit(sets.map((s, i) => (i === index ? { ...s, ...patch } : s)));
 
   function toggle(index: number) {
     const done = !sets[index].done;
-    update(index, { done });
-    if (done) onSetDone();
+    const next = update(index, { done });
+    if (done) onSetDone(restAfterSet(item, next));
   }
 
   return (

@@ -5,8 +5,10 @@ export const DEFAULT_SETTINGS = {
   kbSequence: [8, 12, 16, 20, 24, 28, 32],
   /** Columnas mínimas de sesión en la grilla (R3.4.1). */
   sessionColumns: 4,
-  /** Descanso por defecto si la prescripción no lo indica (R4.6). */
-  defaultRestSec: 90,
+  /** Descanso entre series; lo reemplaza un descanso indicado en la prescripción (R4.6.1). */
+  restBetweenSetsSec: 30,
+  /** Descanso entre ejercicios (R4.6.1). */
+  restBetweenExercisesSec: 60,
 };
 
 export type Settings = typeof DEFAULT_SETTINGS;

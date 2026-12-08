@@ -1,6 +1,6 @@
 # 02 · Diseño
 
-> Estado: **borrador v4 — depende de la aprobación de 01-requisitos.md**
+> Estado: **v5 — fases 0–4 implementadas (incluye §4.10)**
 
 ## 1. Stack
 
@@ -146,7 +146,7 @@ interface DailyCheckin {
   updatedAt: number;
 }
 
-interface Setting { key: string; value: unknown; } // kbSequence, sessionColumns (4), defaultRestSec, proteinTarget (4), lastBackupAt
+interface Setting { key: string; value: unknown; } // kbSequence, sessionColumns (4), restBetweenSetsSec (30), restBetweenExercisesSec (60), proteinTarget (4), lastBackupAt
 ```
 
 ```ts
@@ -225,6 +225,12 @@ type ItemReview = { itemUid; verdict: 'progress'|'consolidate'|'check'|'nodata';
 ### 4.8 Peso corporal (`bodyweight.ts`)
 - `movingAvg7(points)`: por cada fecha con registro, promedio de los registros de los 7 días calendario que terminan en esa fecha (los días sin registro no cuentan).
 - `monthStats(points, month)` → `{ avg, min, max, count, deltaVsPrev? }`.
+
+### 4.10 Sesión: OK, series y descansos (v5)
+- `toggleOk(result, item)`: si el ítem no está hecho → `status: 'done'`, `asPlanned: true`, `load: baseLoad` y `sets = prefillSets(item, result)` con **todas** `done: true` (conserva valores ya editados). Si está hecho (con OK o por series) → `status: 'pending'`, `asPlanned: false` y las series quedan con `done: false` (se conservan los valores).
+- `applySets(result, item, sets)`: estado = `statusFromSets`. Si todas están hechas y `sets.length >= prescription.sets` → `done`, con `asPlanned = setsMatchPlan(sets, item)` (cada serie con la carga base y reps/tiempo del plan). Si no, `partial`/`pending`.
+- `restAfterSet(item, sets, index, settings)` → `'between-sets'` (con `restMin` de la prescripción o `restBetweenSetsSec`) si quedan series por completar; si no, `'between-exercises'` (`restBetweenExercisesSec`). OK inicia el descanso entre ejercicios.
+- Ajustes: `defaultRestSec` se reemplaza por `restBetweenSetsSec` (30) y `restBetweenExercisesSec` (60). En la sesión, una fila "Descanso: 30 s entre series · 1:00 entre ejercicios" abre una hoja para cambiarlos (guarda en `settings`).
 
 ### 4.9 Check-in (`checkins.ts`)
 - `avg(values)` ignora los `undefined` (R12.7); devuelve `undefined` si no hay datos.

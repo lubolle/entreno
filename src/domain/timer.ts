@@ -31,6 +31,12 @@ export function intervalState(plan: IntervalPlan, elapsedSec: number): IntervalS
   return { round: index + 1, phase: 'rest', remainingSec: cycle - within };
 }
 
+/** Duración de un descanso: "30 s", "1 min", "1:30 min". */
+export function formatRest(seconds: number): string {
+  if (seconds < 60) return `${seconds} s`;
+  return seconds % 60 === 0 ? `${seconds / 60} min` : `${formatClock(seconds)} min`;
+}
+
 /** 83.2 → "1:24" (redondea hacia arriba para no mostrar 0:00 antes de tiempo). */
 export function formatClock(seconds: number): string {
   const total = Math.max(0, Math.ceil(seconds));

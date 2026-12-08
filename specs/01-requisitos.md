@@ -1,10 +1,11 @@
 # 01 · Requisitos
 
-> Estado: **borrador v4 — pendiente de aprobación**
+> Estado: **v5 — fases 0–4 implementadas, incluidos los cambios de v5**
 > Formato de criterios: EARS ("CUANDO … el sistema DEBE …").
 > v2: modelo mes → día → bloque, importación de CSV por día, registro rápido con detalle opcional y revisión mensual.
 > v3: se agrega el peso corporal; comidas sin conteo de calorías (registro simple); grilla con 4 columnas de sesión por defecto.
 > v4: check-in diario (sueño, energía, porciones de proteína); hoja de ruta para lo que viene después (sección 10).
+> v5 (después de la primera prueba en el gimnasio): OK completa todas las series; completar las series marca el ejercicio; dos descansos configurables (entre series y entre ejercicios).
 
 ## 1. Visión
 
@@ -95,10 +96,15 @@ Usuario único. Funciona sin conexión. Los datos viven en el dispositivo.
 
 - R4.1 El usuario DEBE poder iniciar una sesión desde un día del plan. La sesión toma el número siguiente para ese día en el mes.
 - R4.2 Para cada ítem el sistema DEBE mostrar la carga base y **lo de la sesión anterior** de ese día (p. ej. "S1: 16 kg · solo una kb").
-- R4.3 **Registro rápido:** cada ítem DEBE tener la acción **"OK"** (hecho como estaba planeado, con la carga base) en un toque.
+- R4.3 **Registro rápido:** cada ítem DEBE tener la acción **"OK"** en un toque, que lo marca hecho como estaba planeado **y marca como completadas todas las series de la prescripción con la carga base y las reps (o el tiempo) del plan**. Tocar OK de nuevo lo vuelve a pendiente y desmarca las series, sin borrar los valores cargados.
 - R4.4 Cada ítem DEBE permitir **"Cambiar"**: carga usada (selector rápido con las pesas de KB habituales y valor libre en kg; dos cargas para el trabajo con 2 KB), nota libre y estado `hecho` / `parcial` / `salteado`.
-- R4.5 Cada ítem DEBE permitir abrir el **detalle serie por serie** (peso × reps, o tiempo), precargado desde la prescripción (p. ej. 4 filas de 5 reps a 16 kg).
-- R4.6 El sistema DEBE ofrecer un **temporizador**: de descanso (configurable, por defecto el de la prescripción o 90 s) y de intervalos para los ítems EMOM o por rondas (avisa cada minuto o en cada cambio de trabajo/descanso, con vibración si está disponible).
+- R4.5 Cada ítem DEBE permitir abrir el **detalle serie por serie** (peso × reps, o tiempo), precargado desde la prescripción (p. ej. 4 filas de 5 reps a 16 kg). Cada serie se confirma individualmente.
+- R4.5.1 CUANDO en el detalle se completan **todas las series indicadas**, el ítem DEBE quedar hecho automáticamente, sin tener que tocar OK: como "OK" si los valores coinciden con el plan, o como "hecho con cambios" (carga y reps registradas) si no.
+- R4.5.2 El botón OK DEBE verse activo siempre que el ítem esté hecho, se haya marcado con OK o completando las series.
+- R4.6 El sistema DEBE ofrecer un **temporizador** de descanso y de intervalos para los ítems EMOM o por rondas (avisa cada minuto o en cada cambio de trabajo/descanso, con vibración si está disponible).
+- R4.6.1 Hay **dos descansos**: **entre series** (por defecto 30 s) y **entre ejercicios** (por defecto 1 min). SI la prescripción indica un descanso (p. ej. `(1' desc)`), ese reemplaza al descanso entre series de ese ítem.
+- R4.6.2 CUANDO se marca una serie que no es la última, el sistema DEBE iniciar el descanso **entre series**. CUANDO se completa la última serie indicada o se toca OK, DEBE iniciar el descanso **entre ejercicios**.
+- R4.6.3 Ambos descansos DEBEN poder modificarse en Ajustes **y desde la pantalla de la sesión** (el cambio queda guardado para las próximas). Durante un descanso se mantiene el ajuste rápido de ±15 s.
 - R4.7 SI la app se cierra o recarga durante una sesión, CUANDO se vuelve a abrir, el sistema DEBE restaurarla sin pérdida de datos.
 - R4.8 CUANDO el usuario finaliza la sesión, el sistema DEBE guardar fecha y duración y mostrar un resumen: ítems hechos/parciales/salteados, cargas que subieron respecto de la sesión anterior y récords (R5.3).
 - R4.9 El usuario DEBE poder descartar una sesión en curso (con confirmación) y editar o eliminar sesiones pasadas.

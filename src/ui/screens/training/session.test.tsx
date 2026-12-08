@@ -82,11 +82,66 @@ describe('Sesión en el gimnasio', () => {
     expect(within(sheet).getByRole('spinbutton', { name: 'Serie 1: reps' })).toHaveValue(5);
 
     fireEvent.click(within(sheet).getByRole('button', { name: 'Serie 1 hecha' }));
-    expect(within(sheet).getByRole('timer', { name: 'Descanso' })).toBeInTheDocument();
+    const timer = within(sheet).getByRole('timer', { name: 'Descanso entre series' });
+    expect(within(timer).getByText('0:30')).toBeInTheDocument();
     fireEvent.click(within(sheet).getByRole('button', { name: 'Listo' }));
 
     expect(await within(clean).findByRole('button', { name: 'Series 1/4' })).toBeInTheDocument();
-    expect(within(clean).getByText('Parcial · 1/4 series')).toBeInTheDocument();
+    expect(within(clean).getByText('Parcial · 16 kg · 1/4 series')).toBeInTheDocument();
+  });
+
+  it('OK completa todas las series con la carga base y arranca el descanso entre ejercicios', async () => {
+    await addDay('Día 1');
+    render(<App />);
+    await openDay('Día 1');
+    await startFromDay();
+
+    const clean = await card('KB Clean + Push Press unilateral');
+    fireEvent.click(within(clean).getByRole('button', { name: 'OK' }));
+
+    expect(await within(clean).findByRole('button', { name: 'Series 4/4' })).toBeInTheDocument();
+    const timer = screen.getByRole('timer', { name: 'Descanso entre ejercicios' });
+    expect(within(timer).getByText('1:00')).toBeInTheDocument();
+    const [session] = await db.sessions.toArray();
+    expect(session.results.find((r) => r.sets)?.sets).toEqual(Array(4).fill({ kg: 16, reps: 5, done: true }));
+  });
+
+  it('completar las series indicadas marca el ejercicio sin tocar OK', async () => {
+    await addDay('Día 1');
+    render(<App />);
+    await openDay('Día 1');
+    await startFromDay();
+
+    const tgu = await card('Turkish Get-Up');
+    fireEvent.click(within(tgu).getByRole('button', { name: 'Series' }));
+    const sheet = screen.getByRole('dialog', { name: 'Turkish Get-Up' });
+    fireEvent.change(within(sheet).getByRole('spinbutton', { name: 'Serie 3: kg' }), { target: { value: '20' } });
+    for (const n of [1, 2, 3]) fireEvent.click(within(sheet).getByRole('button', { name: `Serie ${n} hecha` }));
+    expect(within(sheet).getByRole('timer', { name: 'Descanso entre ejercicios' })).toBeInTheDocument();
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Listo' }));
+
+    await waitFor(() => expect(within(tgu).getByRole('button', { name: 'OK' })).toHaveAttribute('aria-pressed', 'true'));
+    expect(within(tgu).getByText('Registrado: 16–20 kg · 2/2/2')).toBeInTheDocument();
+  });
+
+  it('los descansos se cambian desde la sesión y quedan guardados', async () => {
+    await addDay('Día 1');
+    render(<App />);
+    await openDay('Día 1');
+    await startFromDay();
+
+    const summary = await screen.findByText('30 s entre series · 1 min entre ejercicios');
+    fireEvent.click(within(summary.closest<HTMLElement>('.rest-card')!).getByRole('button', { name: 'Cambiar' }));
+    const sheet = screen.getByRole('dialog', { name: 'Descansos' });
+    fireEvent.click(within(within(sheet).getByRole('group', { name: 'Entre series: opciones' })).getByRole('button', { name: '45 s' }));
+    fireEvent.change(within(sheet).getByRole('spinbutton', { name: 'Entre ejercicios en segundos' }), { target: { value: '90' } });
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Guardar' }));
+
+    expect(await screen.findByText('45 s entre series · 1:30 min entre ejercicios')).toBeInTheDocument();
+    expect(await db.settings.get('restBetweenSetsSec')).toEqual({ key: 'restBetweenSetsSec', value: 45 });
+
+    fireEvent.click(within(await card('Turkish Get-Up')).getByRole('button', { name: 'OK' }));
+    expect(await screen.findByRole('timer', { name: 'Descanso entre ejercicios' })).toHaveTextContent('1:30');
   });
 
   it('el EMOM arranca un temporizador por minuto', async () => {

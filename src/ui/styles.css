@@ -993,3 +993,15 @@ td.cell--partial {
 td.cell--skipped {
   color: var(--text-2);
 }
+
+.rest-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rest-card small {
+  display: block;
+  color: var(--text-2);
+}

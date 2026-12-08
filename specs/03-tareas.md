@@ -15,9 +15,9 @@
 - [x] T1.5 `importDay.ts` + tests (encabezados con/sin tildes, columnas Sesión ignoradas, herencia de bloque, error sin Ejercicio). — R1.3–R1.6, R1.10
 
 ## Fase 2 — Datos
-- [ ] T2.1 Esquema Dexie completo (incluye `checkins`, `photos` y los campos reservados de F1), tipos y repos. — R10.1, F1
-- [ ] T2.2 Alta y vinculación de Exercise por nombre normalizado. — R5.1
-- [ ] T2.3 `storage.persist()`. — R10.2
+- [x] T2.1 Esquema Dexie completo (incluye `checkins`, `photos` y los campos reservados de F1), tipos y repos. — R10.1, F1
+- [x] T2.2 Alta y vinculación de Exercise por nombre normalizado. — R5.1
+- [x] T2.3 `storage.persist()`. — R10.2
 
 ## Fase 3 — Plan
 - [ ] T3.1 Pantalla Mes: selector de mes y tarjetas de días. — R3.1, R3.5

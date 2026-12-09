@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { listCheckins, listWeights } from '../../../data/repo/body';
 import { listDays } from '../../../data/repo/days';
 import { sessionsForDays } from '../../../data/repo/sessions';
-import { monthStats } from '../../../domain/bodyweight';
+import { monthStats, weightSeries } from '../../../domain/bodyweight';
 import { monthSummary } from '../../../domain/checkins';
 import { monthLabel } from '../../../domain/dates';
 import { formatDelta, formatKg } from '../../../domain/load';
@@ -37,11 +37,14 @@ export function ReviewScreen() {
 
   if (!data) return null;
   const { days, sessions } = data;
-  const weight = monthStats(data.weights, month);
+  const series = weightSeries(data.weights);
+  const weight = monthStats(series.weight, month);
+  const fat = monthStats(series.fat, month);
   const wellbeing = monthSummary(data.checkins, month, settings.proteinTarget);
   const bodyLines = [
     weight
-      ? `Peso: promedio ${formatKg(weight.avg)} kg (${formatKg(weight.min)}–${formatKg(weight.max)} kg)${weight.deltaVsPrev !== undefined ? `, ${formatDelta(weight.deltaVsPrev)} kg vs el mes anterior` : ''}`
+      ? `Peso: promedio ${formatKg(weight.avg)} kg (${formatKg(weight.min)}–${formatKg(weight.max)} kg)${weight.deltaVsPrev !== undefined ? `, ${formatDelta(weight.deltaVsPrev)} kg vs el mes anterior` : ''}` +
+        (fat ? ` · grasa ${formatKg(fat.avg)} %${fat.deltaVsPrev !== undefined ? ` (${formatDelta(fat.deltaVsPrev)})` : ''}` : '')
       : 'Peso: sin registros este mes',
     wellbeing.daysLogged
       ? [

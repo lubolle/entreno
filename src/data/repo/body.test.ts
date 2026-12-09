@@ -16,6 +16,10 @@ describe('peso corporal', () => {
       ['2026-12-01', 82],
       ['2026-12-09', 81.4],
     ]);
+    await saveWeight('2026-12-09', 81.4, { bmi: 24.08, bodyFatPct: 18.25 });
+    expect((await listWeights()).at(-1)).toMatchObject({ kg: 81.4, bmi: 24.1, bodyFatPct: 18.3 });
+    await saveWeight('2026-12-09', 81.4);
+    expect('bodyFatPct' in (await listWeights()).at(-1)!).toBe(false);
     await deleteWeight('2026-12-01');
     expect(await listWeights()).toHaveLength(1);
   });

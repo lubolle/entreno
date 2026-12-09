@@ -5,6 +5,7 @@
 > v2: modelo mes → día → bloque, importación de CSV por día, registro rápido con detalle opcional y revisión mensual.
 > v3: se agrega el peso corporal; comidas sin conteo de calorías (registro simple); grilla con 4 columnas de sesión por defecto.
 > v4: check-in diario (sueño, energía, porciones de proteína); hoja de ruta para lo que viene después (sección 10).
+> v6: IMC y % de grasa corporal opcionales al registrar el peso (R9.6–R9.8).
 > v5 (después de la primera prueba en el gimnasio): OK completa todas las series; completar las series marca el ejercicio; dos descansos configurables (entre series y entre ejercicios).
 
 ## 1. Visión
@@ -160,6 +161,9 @@ Usuario único. Funciona sin conexión. Los datos viven en el dispositivo.
 - R9.3 El sistema DEBE mostrar por mes: promedio, mínimo, máximo y diferencia del promedio contra el mes anterior.
 - R9.4 Registrar el peso de hoy DEBE estar a 2 toques desde la pantalla de inicio.
 - R9.5 El usuario DEBE poder editar o eliminar registros.
+- R9.6 Al registrar el peso, el usuario PUEDE cargar **opcionalmente** el **IMC** y el **% de grasa corporal** que muestra su balanza. Dejarlos vacíos es válido y no cuenta como 0; se pueden completar o corregir después.
+- R9.7 SI un registro tiene % de grasa, el sistema DEBE mostrar la **masa grasa** y la **masa magra** estimadas en kg (peso × % y peso − masa grasa), aclarando que son estimaciones de la balanza.
+- R9.8 En Peso, el sistema DEBE mostrar la evolución del % de grasa (registros + promedio de 7 días, como el peso) y, en el resumen mensual y en la revisión del mes, el promedio de % de grasa y su diferencia contra el mes anterior. El IMC se muestra en cada registro pero no se grafica.
 
 ### R12. Check-in diario
 **Historia:** Como usuario quiero registrar en segundos cómo dormí, cómo me siento y cuánta proteína comí, para entender mis semanas buenas y malas y cuidar la proteína sin contar calorías.

@@ -72,12 +72,32 @@ describe('Progreso: peso y bienestar', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Progreso' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Peso' }));
 
-    const lastCard = (await screen.findByText('Último')).closest<HTMLElement>('.stat')!;
+    const lastCard = (await screen.findByText('Peso', { selector: '.stat__label' })).closest<HTMLElement>('.stat')!;
     expect(within(lastCard).getByText('80,6 kg')).toBeInTheDocument();
-    expect(screen.getByText('Bajando')).toBeInTheDocument();
+    expect(within(lastCard).getByText(/\(bajando\)/)).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Peso corporal: último 80,6 kg' })).toBeInTheDocument();
     expect(screen.getByText('Promedio 7 días')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /kg$/ })).toHaveLength(3);
+  });
+
+  it('% de grasa opcional: se carga, muestra composición y su propio gráfico', async () => {
+    await saveWeight(addDays(today, -1), 81, { bodyFatPct: 18.4 });
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: '⚖ Peso de hoy' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Peso de hoy' });
+    const fat = within(sheet).getByRole('spinbutton', { name: '% de grasa (opcional)' });
+    expect(fat).toHaveValue(null);
+    expect(fat).toHaveAttribute('placeholder', 'último: 18,4');
+    fireEvent.change(fat, { target: { value: '18' } });
+    expect(within(sheet).getByText(/≈ 14,6 kg de grasa · 66,4 kg de masa magra/)).toBeInTheDocument();
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Guardar' }));
+    await waitFor(async () => expect(await db.bodyWeights.get(today)).toMatchObject({ kg: 81, bodyFatPct: 18 }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Progreso' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Peso' }));
+    expect(await screen.findByRole('img', { name: '% de grasa: último 18 %' })).toBeInTheDocument();
+    expect(screen.getByText(/≈ 14,6 kg grasa · 66,4 kg magra/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /: 81 kg · 18 %$/ })).toBeInTheDocument();
   });
 
   it('muestra los gráficos de bienestar y abre un check-in pasado', async () => {

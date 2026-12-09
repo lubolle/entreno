@@ -54,6 +54,7 @@
 - [x] T6.5 `checkins.ts` + tests (días vacíos ≠ 0, semanas lunes a domingo, días con la proteína cumplida). — R12.5–R12.7
 - [x] T6.6 Chip "Check-in" en el inicio + CheckinSheet (sueño, energía, ProteinCounter, guía de porciones, nota) y objetivo en Ajustes. — R12.1–R12.4
 - [x] T6.7 Bienestar en Progreso + tarjeta en la Revisión del mes. — R12.5, R12.6
+- [x] T6.8 IMC y % de grasa opcionales al registrar el peso; masa grasa/magra; gráfico y promedios de % de grasa. — R9.6–R9.8
 
 ## Fase 7 — Comidas
 - [ ] T7.1 `meals.ts` + tests (ranking de autocompletado, búsqueda sin tildes). — R7.4, R8.2

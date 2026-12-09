@@ -94,6 +94,9 @@ export interface Photo {
 export interface BodyWeight {
   date: string;
   kg: number;
+  /** Opcionales, de la balanza (R9.6). */
+  bmi?: number;
+  bodyFatPct?: number;
   createdAt: number;
 }
 

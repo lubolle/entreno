@@ -8,9 +8,17 @@ export async function listWeights(): Promise<BodyWeight[]> {
   return db.bodyWeights.toArray();
 }
 
-/** Un registro por día: si ya existe, se reemplaza (R9.1). */
-export async function saveWeight(date: string, kg: number): Promise<void> {
-  await db.bodyWeights.put({ date, kg: Math.round(kg * 10) / 10, createdAt: Date.now() });
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+/** Un registro por día: si ya existe, se reemplaza (R9.1). IMC y % de grasa son opcionales (R9.6). */
+export async function saveWeight(date: string, kg: number, extra: { bmi?: number; bodyFatPct?: number } = {}): Promise<void> {
+  await db.bodyWeights.put({
+    date,
+    kg: round1(kg),
+    ...(extra.bmi !== undefined && { bmi: round1(extra.bmi) }),
+    ...(extra.bodyFatPct !== undefined && { bodyFatPct: round1(extra.bodyFatPct) }),
+    createdAt: Date.now(),
+  });
 }
 
 export async function deleteWeight(date: string): Promise<void> {

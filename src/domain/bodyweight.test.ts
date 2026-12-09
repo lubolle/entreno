@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { monthStats, monthsWithData, movingAvg7, trendChange } from './bodyweight';
+import { composition, monthStats, monthsWithData, movingAvg7, trendChange, weightSeries } from './bodyweight';
 
-const w = (date: string, kg: number) => ({ date, kg });
+const w = (date: string, value: number) => ({ date, value });
 
 describe('movingAvg7', () => {
   it('promedia los registros de los 7 días que terminan en cada fecha, sin contar días vacíos', () => {
@@ -36,5 +36,20 @@ describe('monthStats', () => {
 
   it('lista los meses con datos, del más nuevo al más viejo', () => {
     expect(monthsWithData(points)).toEqual(['2026-12', '2026-11']);
+  });
+});
+
+describe('composición', () => {
+  it('calcula masa grasa y magra', () => {
+    expect(composition(81, 18)).toEqual({ fatKg: 14.6, leanKg: 66.4 });
+  });
+
+  it('arma la serie de % de grasa solo con los registros que lo tienen', () => {
+    const { weight, fat } = weightSeries([
+      { date: '2026-12-01', kg: 82, bodyFatPct: 19 },
+      { date: '2026-12-02', kg: 81.5 },
+    ]);
+    expect(weight).toEqual([w('2026-12-01', 82), w('2026-12-02', 81.5)]);
+    expect(fat).toEqual([w('2026-12-01', 19)]);
   });
 });

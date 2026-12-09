@@ -134,7 +134,13 @@ interface FavoriteMeal { id?: number; name: string; meal?: Meal; entries: string
 interface DayNote { date: string; text: string; }
 
 // ---- Peso corporal ----
-interface BodyWeight { date: string /* PK, uno por día */; kg: number; createdAt: number; }
+interface BodyWeight {
+  date: string;             // PK, uno por día
+  kg: number;
+  bmi?: number;             // v6, opcional (de la balanza)
+  bodyFatPct?: number;      // v6, opcional (de la balanza)
+  createdAt: number;
+}
 
 // ---- Check-in diario ----
 interface DailyCheckin {
@@ -231,6 +237,12 @@ type ItemReview = { itemUid; verdict: 'progress'|'consolidate'|'check'|'nodata';
 - `applySets(result, item, sets)`: estado = `statusFromSets`. Si todas están hechas y `sets.length >= prescription.sets` → `done`, con `asPlanned = setsMatchPlan(sets, item)` (cada serie con la carga base y reps/tiempo del plan). Si no, `partial`/`pending`.
 - `restAfterSet(item, sets, index, settings)` → `'between-sets'` (con `restMin` de la prescripción o `restBetweenSetsSec`) si quedan series por completar; si no, `'between-exercises'` (`restBetweenExercisesSec`). OK inicia el descanso entre ejercicios.
 - Ajustes: `defaultRestSec` se reemplaza por `restBetweenSetsSec` (30) y `restBetweenExercisesSec` (60). En la sesión, una fila "Descanso: 30 s entre series · 1:00 entre ejercicios" abre una hoja para cambiarlos (guarda en `settings`).
+
+### 4.11 IMC y % de grasa (v6)
+- Campos opcionales en `BodyWeight`; no están indexados, así que no hace falta migrar el esquema.
+- `bodyweight.ts`: `movingAvg7` y `monthStats` se generalizan a una serie `{ date, value }`, para reutilizarlos con `bodyFatPct` (solo los registros que lo tienen).
+- `composition(kg, fatPct)` → `{ fatKg, leanKg }` redondeados a 0,1.
+- UI: la hoja de peso suma dos campos opcionales (IMC, % grasa). **No se precargan**: cambian cada día y un valor viejo se guardaría por error; el último valor se muestra como referencia (placeholder). En Peso: un segundo gráfico "% de grasa" y, en el último registro, la masa grasa y la masa magra.
 
 ### 4.9 Check-in (`checkins.ts`)
 - `avg(values)` ignora los `undefined` (R12.7); devuelve `undefined` si no hay datos.

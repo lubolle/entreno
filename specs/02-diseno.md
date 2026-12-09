@@ -288,6 +288,12 @@ Columnas: `Bloque, Ejercicio, Objetivo, Peso Base, Sesión 1..N`. Celda de sesi�
 
 ## 8. Respaldo y service worker
 Igual que v1: JSON `{ app, version, exportedAt, data }` con importación transaccional; recordatorio a los 14 días. Service worker con precache del shell, cache-first para `/assets/*` y network-first para las navegaciones.
+## 8.1 Publicación
+- Repositorio público `lubolle/entreno` en GitHub; GitHub Pages servido por el workflow `.github/workflows/deploy.yml` (tests → build → deploy) en cada push a `main`.
+- `base: './'` en Vite: rutas relativas, así funciona en `/entreno/` sin configurar la ruta.
+- Íconos PNG (192, 512, maskable y apple-touch-icon 180) generados a partir del mismo dibujo que `icon.svg`.
+- Privacidad: el sitio solo sirve los archivos de la app; los datos viven en el IndexedDB de cada dispositivo y nunca se envían. El respaldo es un archivo que descarga el usuario. Los commits usan el email noreply de GitHub.
+
 ## 9. Riesgos
 | Riesgo | Mitigación |
 |---|---|

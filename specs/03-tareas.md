@@ -63,9 +63,10 @@
 - [x] T7.4 Vista semana y búsqueda en el historial. — R8.1, R8.2
 
 ## Fase 8 — Respaldo y PWA
-- [ ] T8.1 Exportar/importar JSON y recordatorio a los 14 días. — R10.3, R10.4
-- [ ] T8.2 Manifest, ícono, service worker y prueba sin conexión. — R11.1
-- [ ] T8.3 Medir el arranque en el celular y revisar los toques. — RNF1, R11.3
+- [x] T8.1 Exportar/importar JSON y recordatorio a los 14 días. — R10.3, R10.4
+- [x] T8.2 Manifest, ícono, service worker y prueba sin conexión. — R11.1
+- [ ] T8.3 Medir el arranque en el celular y revisar los toques. — RNF1, R11.3 *(pendiente: medir en el celular una vez publicada; el bundle pesa ~133 kB gzip)*
+- [ ] T8.4 Publicar en GitHub Pages (`lubolle.github.io/entreno`) con un workflow que corre tests, build y deploy en cada push a `main`. — R11.1
 
 ## Criterio de "terminado" por tarea
 1. Cumple los criterios de aceptación de los requisitos que referencia.

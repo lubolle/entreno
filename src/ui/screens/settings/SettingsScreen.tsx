@@ -6,6 +6,7 @@ import { Button, Chip, Icon, Sheet, Stepper } from '../../components';
 import { useSettings } from '../../hooks';
 import { useNav } from '../../nav';
 import { RestSheet } from '../training/RestSheet';
+import { BackupRows } from './Backup';
 
 export function SettingsScreen() {
   const { push } = useNav();
@@ -55,6 +56,15 @@ export function SettingsScreen() {
             <Stepper label="Porciones objetivo" value={settings.proteinTarget} min={1} max={12} onChange={(v) => saveSetting('proteinTarget', v)} />
           </div>
         </li>
+      </ul>
+
+      <h3 className="section-title settings__title">Respaldo</h3>
+      <ul className="list">
+        <BackupRows />
+      </ul>
+
+      <h3 className="section-title settings__title">Otros</h3>
+      <ul className="list">
         <li>
           <button type="button" className="list__row" onClick={() => push({ screen: 'components' })}>
             <span>

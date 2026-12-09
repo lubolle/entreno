@@ -11,3 +11,8 @@ createRoot(document.getElementById('root')!).render(
 );
 
 void requestPersistentStorage();
+
+// Solo en producción: en desarrollo el caché del service worker escondería los cambios.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => void navigator.serviceWorker.register('./sw.js'));
+}

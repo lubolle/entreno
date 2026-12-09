@@ -13,6 +13,7 @@ import { BlockBadge, Button, EmptyState, Icon, ProgressBar } from '../../compone
 import { useSessionState, useSettings } from '../../hooks';
 import { useNav } from '../../nav';
 import { TodayChips } from '../body/TodayChips';
+import { BackupReminder } from '../settings/Backup';
 import { ImportDaySheet } from './ImportDaySheet';
 
 function statsLabel(progress: DayProgress): string {
@@ -68,6 +69,7 @@ export function MonthScreen() {
   return (
     <div className="stack">
       <TodayChips />
+      <BackupReminder />
 
       {active && (
         <button

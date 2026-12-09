@@ -1373,3 +1373,15 @@ td.cell--skipped {
 .row > .segmented {
   flex: 1;
 }
+
+/* ---------- Respaldo ---------- */
+.backup-reminder {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.settings__title {
+  margin: 20px 0 8px;
+}

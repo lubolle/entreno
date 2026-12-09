@@ -1,6 +1,6 @@
 # 02 · Diseño
 
-> Estado: **v5 — fases 0–7 implementadas (incluye §4.10)**
+> Estado: **v5 — fases 0–8 implementadas y publicadas en lubolle.github.io/entreno (incluye §4.10)**
 
 ## 1. Stack
 

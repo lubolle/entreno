@@ -19,11 +19,11 @@ interface LineChartProps {
   formatValue?: (value: number) => string;
 }
 
-const PAD = { top: 16, right: 44, bottom: 28, left: 36 };
+export const PAD = { top: 16, right: 44, bottom: 28, left: 36 };
 const STEPS = [0.5, 1, 2, 2.5, 4, 5, 10, 20, 25, 50, 100];
 
 /** Eje Y con valores redondos que contienen min y max (4 marcas aprox.). */
-function niceScale(min: number, max: number): { lo: number; hi: number; ticks: number[] } {
+export function niceScale(min: number, max: number): { lo: number; hi: number; ticks: number[] } {
   const span = max - min || Math.max(1, Math.abs(max) * 0.1);
   const step = STEPS.find((s) => span / s <= 4) ?? STEPS.at(-1)!;
   let lo = Math.floor(min / step) * step;

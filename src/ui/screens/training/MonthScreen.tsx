@@ -12,6 +12,7 @@ import { downloadFile } from '../../download';
 import { BlockBadge, Button, EmptyState, Icon, ProgressBar } from '../../components';
 import { useSessionState, useSettings } from '../../hooks';
 import { useNav } from '../../nav';
+import { TodayChips } from '../body/TodayChips';
 import { ImportDaySheet } from './ImportDaySheet';
 
 function statsLabel(progress: DayProgress): string {
@@ -66,6 +67,8 @@ export function MonthScreen() {
 
   return (
     <div className="stack">
+      <TodayChips />
+
       {active && (
         <button
           type="button"

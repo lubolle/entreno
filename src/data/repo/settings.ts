@@ -9,6 +9,8 @@ export const DEFAULT_SETTINGS = {
   restBetweenSetsSec: 30,
   /** Descanso entre ejercicios (R4.6.1). */
   restBetweenExercisesSec: 60,
+  /** Objetivo diario de porciones de proteína (R12.3). */
+  proteinTarget: 4,
 };
 
 export type Settings = typeof DEFAULT_SETTINGS;

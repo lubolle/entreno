@@ -8,3 +8,5 @@ export { LineChart, Sparkline, type ChartPoint } from './LineChart';
 export { ProgressBar } from './ProgressBar';
 export { Segmented } from './Segmented';
 export { Sheet } from './Sheet';
+export { Stepper } from './Stepper';
+export { TrendChart, type DatedValue } from './TrendChart';

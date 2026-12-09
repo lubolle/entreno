@@ -47,13 +47,13 @@
 - [x] T5.6 Ajustes: pesas KB disponibles, columnas de sesión, descansos. — R3.4.1, R6.3.1
 
 ## Fase 6 — Peso corporal y check-in
-- [ ] T6.1 `bodyweight.ts` + tests (promedio móvil con días faltantes, estadísticas mensuales, Δ). — R9.2, R9.3
-- [ ] T6.2 Chip "Peso de hoy" en el inicio + hoja de carga (un registro por día). — R9.1, R9.4
-- [ ] T6.3 Pantalla Peso corporal: gráfico con rangos, tarjetas por mes, editar/eliminar. — R9.2, R9.3, R9.5
-- [ ] T6.4 Tarjeta de peso en la Revisión del mes. — R6.6
-- [ ] T6.5 `checkins.ts` + tests (días vacíos ≠ 0, semanas lunes a domingo, días con la proteína cumplida). — R12.5–R12.7
-- [ ] T6.6 Chip "Check-in" en el inicio + CheckinSheet (sueño, energía, ProteinCounter, guía de porciones, nota) y objetivo en Ajustes. — R12.1–R12.4
-- [ ] T6.7 Bienestar en Progreso + tarjeta en la Revisión del mes. — R12.5, R12.6
+- [x] T6.1 `bodyweight.ts` + tests (promedio móvil con días faltantes, estadísticas mensuales, Δ). — R9.2, R9.3
+- [x] T6.2 Chip "Peso de hoy" en el inicio + hoja de carga (un registro por día). — R9.1, R9.4
+- [x] T6.3 Pantalla Peso corporal: gráfico con rangos, tarjetas por mes, editar/eliminar. — R9.2, R9.3, R9.5
+- [x] T6.4 Tarjeta de peso en la Revisión del mes. — R6.6
+- [x] T6.5 `checkins.ts` + tests (días vacíos ≠ 0, semanas lunes a domingo, días con la proteína cumplida). — R12.5–R12.7
+- [x] T6.6 Chip "Check-in" en el inicio + CheckinSheet (sueño, energía, ProteinCounter, guía de porciones, nota) y objetivo en Ajustes. — R12.1–R12.4
+- [x] T6.7 Bienestar en Progreso + tarjeta en la Revisión del mes. — R12.5, R12.6
 
 ## Fase 7 — Comidas
 - [ ] T7.1 `meals.ts` + tests (ranking de autocompletado, búsqueda sin tildes). — R7.4, R8.2

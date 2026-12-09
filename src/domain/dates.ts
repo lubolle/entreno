@@ -10,6 +10,29 @@ export function toMonth(date: Date = new Date()): string {
   return toISODate(date).slice(0, 7);
 }
 
+const parseISO = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+};
+
+/** Suma días a una fecha 'YYYY-MM-DD' (en hora local, sin problemas de horario de verano). */
+export function addDays(iso: string, days: number): string {
+  const date = parseISO(iso);
+  date.setDate(date.getDate() + days);
+  return toISODate(date);
+}
+
+/** Lunes de la semana de la fecha (semanas de lunes a domingo). */
+export function weekStart(iso: string): string {
+  const day = parseISO(iso).getDay(); // 0 = domingo
+  return addDays(iso, -((day + 6) % 7));
+}
+
+/** Días entre dos fechas (b − a). */
+export function daysBetween(a: string, b: string): number {
+  return Math.round((parseISO(b).getTime() - parseISO(a).getTime()) / 86_400_000);
+}
+
 export function shiftMonth(month: string, delta: number): string {
   const [y, m] = month.split('-').map(Number);
   return toMonth(new Date(y, m - 1 + delta, 1));

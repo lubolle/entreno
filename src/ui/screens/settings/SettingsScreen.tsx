@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { saveSetting } from '../../../data/repo/settings';
 import { formatKg } from '../../../domain/load';
 import { formatRest } from '../../../domain/timer';
-import { Button, Chip, Icon, Sheet } from '../../components';
+import { Button, Chip, Icon, Sheet, Stepper } from '../../components';
 import { useSettings } from '../../hooks';
 import { useNav } from '../../nav';
 import { RestSheet } from '../training/RestSheet';
@@ -43,15 +43,16 @@ export function SettingsScreen() {
               <strong>Columnas de sesión en la grilla</strong>
               <small>Mínimo visible, como en la planilla</small>
             </span>
-            <span className="row stepper">
-              <Button size="sm" aria-label="Menos columnas" disabled={columns <= 1} onClick={() => saveSetting('sessionColumns', columns - 1)}>
-                −
-              </Button>
-              <strong aria-live="polite">{columns}</strong>
-              <Button size="sm" aria-label="Más columnas" disabled={columns >= 12} onClick={() => saveSetting('sessionColumns', columns + 1)}>
-                +
-              </Button>
+            <Stepper label="Columnas" value={columns} min={1} max={12} onChange={(v) => saveSetting('sessionColumns', v)} />
+          </div>
+        </li>
+        <li>
+          <div className="list__row">
+            <span>
+              <strong>Objetivo de proteína</strong>
+              <small>Porciones por día en el check-in</small>
             </span>
+            <Stepper label="Porciones objetivo" value={settings.proteinTarget} min={1} max={12} onChange={(v) => saveSetting('proteinTarget', v)} />
           </div>
         </li>
         <li>

@@ -113,8 +113,8 @@ const VERDICT_ICON: Record<Verdict, string> = { progress: '🟢', consolidate: '
 export const VERDICT_ORDER: Verdict[] = ['progress', 'consolidate', 'check', 'nodata'];
 
 /** Revisión como texto, para copiar al armar el CSV del mes siguiente (R6.5). */
-export function reviewText(month: string, days: { day: Day; reviews: ItemReview[] }[]): string {
-  const lines = [`Revisión — ${monthLabel(month)}`];
+export function reviewText(month: string, days: { day: Day; reviews: ItemReview[] }[], summary: string[] = []): string {
+  const lines = [`Revisión — ${monthLabel(month)}`, ...summary];
   for (const { day, reviews } of days) {
     lines.push('', day.name);
     for (const verdict of VERDICT_ORDER) {

@@ -1,8 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
+import { listCheckins, listWeights } from '../../../data/repo/body';
 import { listDays } from '../../../data/repo/days';
 import { sessionsForDays } from '../../../data/repo/sessions';
+import { monthStats } from '../../../domain/bodyweight';
+import { monthSummary } from '../../../domain/checkins';
 import { monthLabel } from '../../../domain/dates';
+import { formatDelta, formatKg } from '../../../domain/load';
 import { reviewDay, reviewText, VERDICT_LABEL, VERDICT_ORDER, type ItemReview, type Verdict } from '../../../domain/review';
 import { Button, Chip, EmptyState, Sheet, type ChipTone } from '../../components';
 import { copyText } from '../../download';
@@ -26,17 +30,36 @@ export function ReviewScreen() {
   // Días y sesiones en una sola consulta: así nunca se muestra la revisión con días pero sin sus sesiones.
   const data = useLiveQuery(async () => {
     const days = await listDays(month);
-    return { days, sessions: await sessionsForDays(days.map((d) => d.id!)) };
+    const [sessions, weights, checkins] = await Promise.all([sessionsForDays(days.map((d) => d.id!)), listWeights(), listCheckins()]);
+    return { days, sessions, weights, checkins };
   }, [month]);
   const [copied, setCopied] = useState<'ok' | 'manual'>();
 
   if (!data) return null;
   const { days, sessions } = data;
-  if (!days.length) return <EmptyState icon="chart" title="No hay días cargados en este mes" />;
+  const weight = monthStats(data.weights, month);
+  const wellbeing = monthSummary(data.checkins, month, settings.proteinTarget);
+  const bodyLines = [
+    weight
+      ? `Peso: promedio ${formatKg(weight.avg)} kg (${formatKg(weight.min)}–${formatKg(weight.max)} kg)${weight.deltaVsPrev !== undefined ? `, ${formatDelta(weight.deltaVsPrev)} kg vs el mes anterior` : ''}`
+      : 'Peso: sin registros este mes',
+    wellbeing.daysLogged
+      ? [
+          wellbeing.sleep !== undefined && `sueño ${formatKg(wellbeing.sleep)}`,
+          wellbeing.energy !== undefined && `energía ${formatKg(wellbeing.energy)}`,
+          wellbeing.protein !== undefined &&
+            `proteína ${formatKg(wellbeing.protein)} porciones/día (objetivo cumplido ${wellbeing.proteinDaysHit} de ${wellbeing.proteinDaysLogged} días)`,
+        ]
+          .filter(Boolean)
+          .join(' · ')
+          .replace(/^/, 'Check-in: ')
+      : 'Check-in: sin registros este mes',
+  ];
+  if (!days.length && !weight && !wellbeing.daysLogged) return <EmptyState icon="chart" title="No hay datos en este mes" />;
 
   const reviews = days.map((day) => ({ day, reviews: reviewDay(day, sessions, settings.kbSequence) }));
   const all = reviews.flatMap((r) => r.reviews);
-  const text = reviewText(month, reviews);
+  const text = reviewText(month, reviews, bodyLines);
 
   async function copy() {
     setCopied((await copyText(text)) ? 'ok' : 'manual');
@@ -44,6 +67,12 @@ export function ReviewScreen() {
 
   return (
     <div className="stack">
+      <section className="card stack-sm" aria-label="Cuerpo y bienestar">
+        {bodyLines.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+      </section>
+
       <div className="row wrap" aria-label="Resumen">
         {VERDICT_ORDER.map((v) => {
           const count = all.filter((r) => r.verdict === v).length;

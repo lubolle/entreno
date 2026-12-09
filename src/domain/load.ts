@@ -46,6 +46,12 @@ export function formatKg(kg: number): string {
   return Number.isInteger(kg) ? String(kg) : kg.toFixed(1).replace('.', ',');
 }
 
+/** Diferencia con signo: "+0,4", "−1,2", "0". */
+export function formatDelta(n: number): string {
+  if (n === 0) return '0';
+  return `${n > 0 ? '+' : '−'}${formatKg(Math.abs(n))}`;
+}
+
 const EQUIPMENT_LABEL: Record<Equipment, string> = { KB: 'KB', banda: 'Banda', barra: 'Barra', mancuerna: 'Mancuerna' };
 
 export function formatLoad(load: Load): string {

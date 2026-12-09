@@ -133,7 +133,7 @@ describe('Ajustes', () => {
       expect((await db.settings.get('kbSequence'))?.value).toEqual([12, 16, 18, 20, 24, 28, 32]),
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Más columnas' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Más: Columnas' }));
     await waitFor(async () => expect((await db.settings.get('sessionColumns'))?.value).toBe(5));
   });
 });

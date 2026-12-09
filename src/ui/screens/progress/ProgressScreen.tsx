@@ -6,11 +6,35 @@ import { shortDate } from '../../../domain/dates';
 import { formatKg } from '../../../domain/load';
 import { exerciseHistory } from '../../../domain/metrics';
 import { normalize } from '../../../domain/normalize';
-import { EmptyState, Field, Icon, Sparkline } from '../../components';
+import { EmptyState, Field, Icon, Segmented, Sparkline } from '../../components';
+import { useSessionState } from '../../hooks';
 import { useNav } from '../../nav';
+import { BodyWeightView } from './BodyWeightView';
+import { WellbeingView } from './WellbeingView';
 
-/** Progreso: ejercicios con su última carga y tendencia (R5.2). */
+const VIEWS = [
+  { value: 'exercises', label: 'Ejercicios' },
+  { value: 'weight', label: 'Peso' },
+  { value: 'wellbeing', label: 'Bienestar' },
+] as const;
+type View = (typeof VIEWS)[number]['value'];
+
+/** Progreso: ejercicios, peso corporal y bienestar. */
 export function ProgressScreen() {
+  const [view, setView] = useSessionState('progress.view', 'exercises');
+  const current = (VIEWS.some((v) => v.value === view) ? view : 'exercises') as View;
+  return (
+    <div className="stack">
+      <Segmented label="Vista de progreso" options={[...VIEWS]} value={current} onChange={setView} />
+      {current === 'exercises' && <ExercisesView />}
+      {current === 'weight' && <BodyWeightView />}
+      {current === 'wellbeing' && <WellbeingView />}
+    </div>
+  );
+}
+
+/** Ejercicios con su última carga y tendencia (R5.2). */
+function ExercisesView() {
   const { push } = useNav();
   const [query, setQuery] = useState('');
   const data = useLiveQuery(async () => {

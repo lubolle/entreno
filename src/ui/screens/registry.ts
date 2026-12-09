@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import { MealDayScreen } from './food/MealDayScreen';
+import { MealSearchScreen } from './food/MealSearchScreen';
 import { ExerciseScreen } from './progress/ExerciseScreen';
 import { ProgressScreen } from './progress/ProgressScreen';
 import { ComponentsScreen } from './settings/ComponentsScreen';
@@ -24,6 +25,7 @@ export const SCREENS = {
   progress: { title: 'Progreso', component: ProgressScreen },
   exercise: { title: 'Ejercicio', component: ExerciseScreen },
   meals: { title: 'Comidas', component: MealDayScreen },
+  mealSearch: { title: 'Buscar comidas', component: MealSearchScreen },
   settings: { title: 'Ajustes', component: SettingsScreen },
   components: { title: 'Componentes', component: ComponentsScreen },
 } satisfies Record<string, ScreenDef>;

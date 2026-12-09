@@ -54,6 +54,18 @@ export function timeOfDay(ms: number): string {
   return new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false }).format(ms);
 }
 
+/** "Hoy", "Ayer" o "lun 7 dic". */
+export function relativeDayLabel(iso: string, today: string): string {
+  const diff = daysBetween(iso, today);
+  if (diff === 0) return 'Hoy';
+  if (diff === 1) return 'Ayer';
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Intl.DateTimeFormat('es-AR', { weekday: 'short', day: 'numeric', month: 'short' })
+    .format(new Date(y, m - 1, d))
+    .replace(/\./g, '')
+    .replace(',', '');
+}
+
 /** "12 nov" */
 export function shortDate(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);

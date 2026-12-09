@@ -1,6 +1,6 @@
 # 01 · Requisitos
 
-> Estado: **v5 — fases 0–6 implementadas, incluidos los cambios de v5**
+> Estado: **v5 — fases 0–7 implementadas, incluidos los cambios de v5**
 > Formato de criterios: EARS ("CUANDO … el sistema DEBE …").
 > v2: modelo mes → día → bloque, importación de CSV por día, registro rápido con detalle opcional y revisión mensual.
 > v3: se agrega el peso corporal; comidas sin conteo de calorías (registro simple); grilla con 4 columnas de sesión por defecto.
@@ -150,7 +150,7 @@ Usuario único. Funciona sin conexión. Los datos viven en el dispositivo.
 - R7.9 El sistema NO DEBE pedir ni mostrar calorías, macros ni cantidades en gramos.
 
 ### R8. Historial de comidas
-- R8.1 El sistema DEBE ofrecer una vista **semana**: grilla de días × comidas con lo registrado.
+- R8.1 El sistema DEBE ofrecer una vista **semana**: cada día de lunes a domingo con lo registrado en cada comida.
 - R8.2 El usuario DEBE poder buscar en el historial (p. ej. "¿cuándo comí pescado?") y ver las fechas en que aparece.
 
 ### R9. Peso corporal

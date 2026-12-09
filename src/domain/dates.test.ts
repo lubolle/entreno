@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, daysBetween, isMonth, monthLabel, shiftMonth, shortDate, toISODate, toMonth, weekStart } from './dates';
+import { addDays, daysBetween, isMonth, relativeDayLabel, monthLabel, shiftMonth, shortDate, toISODate, toMonth, weekStart } from './dates';
 
 describe('dates', () => {
   it('usa la fecha local', () => {
@@ -31,5 +31,11 @@ describe('dates', () => {
     expect(weekStart('2026-12-13')).toBe('2026-12-07'); // domingo → lunes anterior
     expect(weekStart('2026-12-07')).toBe('2026-12-07');
     expect(daysBetween('2026-12-01', '2027-01-01')).toBe(31);
+  });
+
+  it('etiqueta relativa del día', () => {
+    expect(relativeDayLabel('2026-12-09', '2026-12-09')).toBe('Hoy');
+    expect(relativeDayLabel('2026-12-08', '2026-12-09')).toBe('Ayer');
+    expect(relativeDayLabel('2026-12-07', '2026-12-09')).toBe('lun 7 dic');
   });
 });

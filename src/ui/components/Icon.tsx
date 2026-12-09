@@ -42,6 +42,7 @@ const PATHS = {
   download: <path d="M12 4v12M7 11l5 5 5-5M5 20h14" />,
   copy: <path d="M9 9h10v11H9zM5 15V4h10" />,
   merge: <path d="M6 4v6a4 4 0 0 0 4 4h8M14 10l4 4-4 4M6 20v-4" />,
+  more: <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth={3} />,
   search: <path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-4-4" />,
   up: <path d="m6 15 6-6 6 6" />,
   down: <path d="m6 9 6 6 6-6" />,

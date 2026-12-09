@@ -1,6 +1,6 @@
 # 02 · Diseño
 
-> Estado: **v5 — fases 0–6 implementadas (incluye §4.10)**
+> Estado: **v5 — fases 0–7 implementadas (incluye §4.10)**
 
 ## 1. Stack
 
@@ -270,7 +270,7 @@ Selector **Ejercicios | Peso corporal | Bienestar**.
 ### Comidas (pestaña)
 - **Día**: ‹ fecha › · una sección por comida con sus entradas como renglones · al final de cada sección, un campo "Agregar…" con autocompletado (Enter agrega y deja el campo listo para la siguiente) · menú de la sección: *Copiar de otro día*, *Cargar favorita*, *Guardar como favorita* · al pie, ProteinCounter del día (mismo registro que el check-in) y nota del día.
 - Deslizar o mantener presionada una entrada → editar / mover / eliminar.
-- Selector **Día | Semana**: la semana es una grilla de 7 columnas × comidas con el texto truncado; al tocar una celda se abre ese día.
+- Selector **Día | Semana**: la semana es un bloque por día (lunes a domingo) con lo registrado en cada comida; al tocarlo se abre ese día. (Se descartó la grilla de 7 columnas: en el celular el texto no entra.)
 - Botón 🔍 → búsqueda en el historial.
 
 ### Ajustes

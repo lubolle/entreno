@@ -1281,3 +1281,95 @@ td.cell--skipped {
   stroke: var(--ok);
   stroke-width: 1;
 }
+
+/* ---------- Comidas ---------- */
+.meal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.meal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.meal__entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meal__entries li + li {
+  border-top: 1px solid var(--border);
+}
+
+.meal__entries button {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 2px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggestions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  cursor: pointer;
+}
+
+.suggestions small {
+  color: var(--text-2);
+}
+
+.favorite {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.favorite small {
+  display: block;
+  color: var(--text-2);
+}
+
+.week-day {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.week-day:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.week-day__meal {
+  font-size: 0.9rem;
+}
+
+.row > .segmented {
+  flex: 1;
+}

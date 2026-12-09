@@ -57,10 +57,10 @@
 - [x] T6.8 IMC y % de grasa opcionales al registrar el peso; masa grasa/magra; gráfico y promedios de % de grasa. — R9.6–R9.8
 
 ## Fase 7 — Comidas
-- [ ] T7.1 `meals.ts` + tests (ranking de autocompletado, búsqueda sin tildes). — R7.4, R8.2
-- [ ] T7.2 Día de comidas: navegación, secciones, carga de entradas con autocompletado, contador de proteína al pie, nota del día. — R7.1–R7.4, R7.8, R7.9, R12.2
-- [ ] T7.3 Editar/mover/eliminar, copiar de otro día, favoritas. — R7.5–R7.7
-- [ ] T7.4 Vista semana y búsqueda en el historial. — R8.1, R8.2
+- [x] T7.1 `meals.ts` + tests (ranking de autocompletado, búsqueda sin tildes). — R7.4, R8.2
+- [x] T7.2 Día de comidas: navegación, secciones, carga de entradas con autocompletado, contador de proteína al pie, nota del día. — R7.1–R7.4, R7.8, R7.9, R12.2
+- [x] T7.3 Editar/mover/eliminar, copiar de otro día, favoritas. — R7.5–R7.7
+- [x] T7.4 Vista semana y búsqueda en el historial. — R8.1, R8.2
 
 ## Fase 8 — Respaldo y PWA
 - [ ] T8.1 Exportar/importar JSON y recordatorio a los 14 días. — R10.3, R10.4

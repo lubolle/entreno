@@ -1,6 +1,7 @@
 export { BlockBadge } from './BlockBadge';
 export { Button } from './Button';
 export { Chip, type ChipTone } from './Chip';
+export { DecimalInput, formatDecimal, parseDecimal, sanitizeDecimal } from './DecimalInput';
 export { EmptyState } from './EmptyState';
 export { Field } from './Field';
 export { Icon, type IconName } from './Icon';

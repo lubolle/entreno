@@ -5,7 +5,7 @@ import type { BodyWeight } from '../../../data/types';
 import { composition } from '../../../domain/bodyweight';
 import { shortDate, toISODate } from '../../../domain/dates';
 import { formatKg } from '../../../domain/load';
-import { Button, Field, Sheet } from '../../components';
+import { Button, Field, Sheet, formatDecimal, parseDecimal, sanitizeDecimal } from '../../components';
 
 interface WeightSheetProps {
   /** Fecha a editar; por defecto hoy. */
@@ -13,7 +13,6 @@ interface WeightSheetProps {
   onClose: () => void;
 }
 
-const parse = (value: string) => (value.trim() === '' ? undefined : Number(value.replace(',', '.')));
 const inRange = (v: number | undefined, min: number, max: number) => v === undefined || (v >= min && v <= max);
 
 /** Cargar o corregir el peso de un día (R9.1, R9.5), con IMC y % de grasa opcionales (R9.6). Hoy son 2 toques (R9.4). */
@@ -29,16 +28,16 @@ function WeightForm({ weights, initialDate, onClose }: { weights: BodyWeight[]; 
   const lastBmi = weights.findLast((w) => w.bmi !== undefined)?.bmi;
   const lastFat = weights.findLast((w) => w.bodyFatPct !== undefined)?.bodyFatPct;
   const [date, setDate] = useState(initialDate);
-  const [value, setValue] = useState(initial !== undefined ? String(initial) : '');
-  const [bmiText, setBmiText] = useState(editing?.bmi !== undefined ? String(editing.bmi) : '');
-  const [fatText, setFatText] = useState(editing?.bodyFatPct !== undefined ? String(editing.bodyFatPct) : '');
+  const [value, setValue] = useState(formatDecimal(initial));
+  const [bmiText, setBmiText] = useState(formatDecimal(editing?.bmi));
+  const [fatText, setFatText] = useState(formatDecimal(editing?.bodyFatPct));
 
-  const kg = Number(value.replace(',', '.'));
-  const bmi = parse(bmiText);
-  const fat = parse(fatText);
+  const kg = parseDecimal(value) ?? NaN;
+  const bmi = parseDecimal(bmiText);
+  const fat = parseDecimal(fatText);
   const valid = kg >= 20 && kg <= 400 && date <= toISODate() && inRange(bmi, 10, 60) && inRange(fat, 3, 60);
   const existing = weights.find((w) => w.date === date);
-  const step = (delta: number) => setValue(String(Math.round(((Number.isFinite(kg) ? kg : 0) + delta) * 10) / 10));
+  const step = (delta: number) => setValue(formatDecimal(Math.round(((Number.isFinite(kg) ? kg : 0) + delta) * 10) / 10));
   const parts = fat !== undefined && valid ? composition(kg, fat) : undefined;
 
   async function save() {
@@ -73,12 +72,12 @@ function WeightForm({ weights, initialDate, onClose }: { weights: BodyWeight[]; 
           </Button>
           <input
             className="input weight-input"
-            type="number"
+            type="text"
             inputMode="decimal"
-            step={0.1}
+            autoComplete="off"
             aria-label="Peso en kg"
             value={value}
-            onChange={(e) => setValue(e.target.value)}
+            onChange={(e) => setValue(sanitizeDecimal(e.target.value))}
           />
           <Button aria-label="Sumar 0,1 kg" onClick={() => step(0.1)}>
             +
@@ -90,23 +89,23 @@ function WeightForm({ weights, initialDate, onClose }: { weights: BodyWeight[]; 
         <Field label="% de grasa (opcional)">
           <input
             className="input"
-            type="number"
+            type="text"
             inputMode="decimal"
-            step={0.1}
+            autoComplete="off"
             placeholder={lastFat !== undefined ? `último: ${formatKg(lastFat)}` : '—'}
             value={fatText}
-            onChange={(e) => setFatText(e.target.value)}
+            onChange={(e) => setFatText(sanitizeDecimal(e.target.value))}
           />
         </Field>
         <Field label="IMC (opcional)">
           <input
             className="input"
-            type="number"
+            type="text"
             inputMode="decimal"
-            step={0.1}
+            autoComplete="off"
             placeholder={lastBmi !== undefined ? `último: ${formatKg(lastBmi)}` : '—'}
             value={bmiText}
-            onChange={(e) => setBmiText(e.target.value)}
+            onChange={(e) => setBmiText(sanitizeDecimal(e.target.value))}
           />
         </Field>
       </div>

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { ItemResult, PlanItem, SetDetail } from '../../../data/types';
 import { applySets, prefillSets, restAfterSet, type RestKind } from '../../../domain/session';
-import { Button, Sheet } from '../../components';
+import { Button, DecimalInput, Sheet } from '../../components';
 
 interface SetsSheetProps {
   item: PlanItem;
@@ -13,8 +13,6 @@ interface SetsSheetProps {
   /** Temporizador visible dentro de la hoja. */
   timer?: ReactNode;
 }
-
-const parseNumber = (value: string) => (value.trim() === '' ? undefined : Number(value.replace(',', '.')));
 
 /** Detalle serie por serie (R4.5). Cada cambio se guarda al momento; completar las indicadas marca el ítem (R4.5.1). */
 export function SetsSheet({ item, result, onSave, onSetDone, onClose, timer }: SetsSheetProps) {
@@ -64,24 +62,14 @@ export function SetsSheet({ item, result, onSave, onSetDone, onClose, timer }: S
             <tr key={index} className={set.done ? 'sets-table__done' : undefined}>
               <td>{index + 1}</td>
               <td>
-                <input
-                  className="input"
-                  type="number"
-                  inputMode="decimal"
-                  step={0.5}
-                  aria-label={`Serie ${index + 1}: kg`}
-                  value={set.kg ?? ''}
-                  onChange={(e) => update(index, { kg: parseNumber(e.target.value) })}
-                />
+                <DecimalInput aria-label={`Serie ${index + 1}: kg`} value={set.kg} onChange={(kg) => update(index, { kg })} />
               </td>
               <td>
-                <input
-                  className="input"
-                  type="number"
-                  inputMode="numeric"
+                <DecimalInput
+                  integer
                   aria-label={`Serie ${index + 1}: ${timed ? 'segundos' : 'reps'}`}
-                  value={(timed ? set.seconds : set.reps) ?? ''}
-                  onChange={(e) => update(index, timed ? { seconds: parseNumber(e.target.value) } : { reps: parseNumber(e.target.value) })}
+                  value={timed ? set.seconds : set.reps}
+                  onChange={(n) => update(index, timed ? { seconds: n } : { reps: n })}
                 />
               </td>
               <td>

@@ -23,7 +23,7 @@ describe('Peso de hoy', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: '⚖ Peso de hoy' }));
     const sheet = await screen.findByRole('dialog', { name: 'Peso de hoy' });
-    await waitFor(() => expect(within(sheet).getByRole('spinbutton', { name: 'Peso en kg' })).toHaveValue(81.4));
+    await waitFor(() => expect(within(sheet).getByRole('textbox', { name: 'Peso en kg' })).toHaveValue('81,4'));
     fireEvent.click(within(sheet).getByRole('button', { name: 'Restar 0,1 kg' }));
     fireEvent.click(within(sheet).getByRole('button', { name: 'Guardar' }));
 
@@ -85,8 +85,8 @@ describe('Progreso: peso y bienestar', () => {
     render(<App />);
     fireEvent.click(await screen.findByRole('button', { name: '⚖ Peso de hoy' }));
     const sheet = await screen.findByRole('dialog', { name: 'Peso de hoy' });
-    const fat = within(sheet).getByRole('spinbutton', { name: '% de grasa (opcional)' });
-    expect(fat).toHaveValue(null);
+    const fat = within(sheet).getByRole('textbox', { name: '% de grasa (opcional)' });
+    expect(fat).toHaveValue('');
     expect(fat).toHaveAttribute('placeholder', 'último: 18,4');
     fireEvent.change(fat, { target: { value: '18' } });
     expect(within(sheet).getByText(/≈ 14,6 kg de grasa · 66,4 kg de masa magra/)).toBeInTheDocument();

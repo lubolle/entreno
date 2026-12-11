@@ -53,8 +53,8 @@ describe('Sesión en el gimnasio', () => {
     const thruster = await card('Thruster con 2 KB (rack)');
     fireEvent.click(within(thruster).getByRole('button', { name: 'Cambiar' }));
     const sheet = screen.getByRole('dialog', { name: 'Thruster con 2 KB (rack)' });
-    expect(within(sheet).getByRole('spinbutton', { name: 'Carga 1 en kg' })).toHaveValue(16);
-    expect(within(sheet).getByRole('spinbutton', { name: 'Carga 2 en kg' })).toHaveValue(15);
+    expect(within(sheet).getByRole('textbox', { name: 'Carga 1 en kg' })).toHaveValue('16');
+    expect(within(sheet).getByRole('textbox', { name: 'Carga 2 en kg' })).toHaveValue('15');
     fireEvent.click(within(within(sheet).getByRole('group', { name: 'Pesas para carga 2' })).getByRole('button', { name: '16' }));
     fireEvent.change(within(sheet).getByRole('textbox', { name: 'Nota' }), { target: { value: 'costó' } });
     fireEvent.click(within(sheet).getByRole('button', { name: 'Guardar' }));
@@ -73,13 +73,13 @@ describe('Sesión en el gimnasio', () => {
     const clean = await card('KB Clean + Push Press unilateral');
     fireEvent.click(within(clean).getByRole('button', { name: 'Series' }));
     const sheet = screen.getByRole('dialog', { name: 'KB Clean + Push Press unilateral' });
-    expect(within(sheet).getAllByRole('spinbutton', { name: /kg$/ }).map((i) => (i as HTMLInputElement).value)).toEqual([
+    expect(within(sheet).getAllByRole('textbox', { name: /kg$/ }).map((i) => (i as HTMLInputElement).value)).toEqual([
       '16',
       '16',
       '16',
       '16',
     ]);
-    expect(within(sheet).getByRole('spinbutton', { name: 'Serie 1: reps' })).toHaveValue(5);
+    expect(within(sheet).getByRole('textbox', { name: 'Serie 1: reps' })).toHaveValue('5');
 
     fireEvent.click(within(sheet).getByRole('button', { name: 'Serie 1 hecha' }));
     const timer = within(sheet).getByRole('timer', { name: 'Descanso entre series' });
@@ -115,7 +115,7 @@ describe('Sesión en el gimnasio', () => {
     const tgu = await card('Turkish Get-Up');
     fireEvent.click(within(tgu).getByRole('button', { name: 'Series' }));
     const sheet = screen.getByRole('dialog', { name: 'Turkish Get-Up' });
-    fireEvent.change(within(sheet).getByRole('spinbutton', { name: 'Serie 3: kg' }), { target: { value: '20' } });
+    fireEvent.change(within(sheet).getByRole('textbox', { name: 'Serie 3: kg' }), { target: { value: '20' } });
     for (const n of [1, 2, 3]) fireEvent.click(within(sheet).getByRole('button', { name: `Serie ${n} hecha` }));
     expect(within(sheet).getByRole('timer', { name: 'Descanso entre ejercicios' })).toBeInTheDocument();
     fireEvent.click(within(sheet).getByRole('button', { name: 'Listo' }));

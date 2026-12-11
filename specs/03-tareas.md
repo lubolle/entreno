@@ -68,6 +68,9 @@
 - [ ] T8.3 Medir el arranque en el celular y revisar los toques. — RNF1, R11.3 *(pendiente: medir en el celular una vez publicada; el bundle pesa ~133 kB gzip)*
 - [x] T8.4 Publicar en GitHub Pages (`lubolle.github.io/entreno`) con un workflow que corre tests, build y deploy en cada push a `main`. — R11.1
 
+### Cambios después de publicar
+- [x] T9.1 Campos decimales con coma en iPhone (`DecimalInput`): carga, series, peso, IMC, % de grasa y pesas KB. — R11.5
+
 ## Criterio de "terminado" por tarea
 1. Cumple los criterios de aceptación de los requisitos que referencia.
 2. `npm run build` y `npm test` sin errores.

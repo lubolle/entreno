@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { saveSetting } from '../../../data/repo/settings';
 import { formatKg } from '../../../domain/load';
 import { formatRest } from '../../../domain/timer';
-import { Button, Chip, Icon, Sheet, Stepper } from '../../components';
+import { Button, Chip, Icon, Sheet, Stepper, parseDecimal, sanitizeDecimal } from '../../components';
 import { useSettings } from '../../hooks';
 import { useNav } from '../../nav';
 import { RestSheet } from '../training/RestSheet';
@@ -85,7 +85,7 @@ export function SettingsScreen() {
 function KbSheet({ kbSequence, onClose }: { kbSequence: number[]; onClose: () => void }) {
   const [list, setList] = useState(kbSequence);
   const [value, setValue] = useState('');
-  const kg = Number(value.replace(',', '.'));
+  const kg = parseDecimal(value) ?? 0;
   const canAdd = kg > 0 && !list.includes(kg);
 
   function add() {
@@ -124,13 +124,13 @@ function KbSheet({ kbSequence, onClose }: { kbSequence: number[]; onClose: () =>
       <div className="row">
         <input
           className="input"
-          type="number"
+          type="text"
           inputMode="decimal"
-          min={1}
+          autoComplete="off"
           aria-label="Nueva pesa en kg"
           placeholder="kg"
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => setValue(sanitizeDecimal(e.target.value))}
           onKeyDown={(e) => e.key === 'Enter' && add()}
         />
         <Button icon="plus" disabled={!canAdd} onClick={add}>

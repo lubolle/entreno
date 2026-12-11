@@ -126,7 +126,7 @@ describe('Ajustes', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Pesas KB disponibles/ }));
     const sheet = screen.getByRole('dialog', { name: 'Pesas KB disponibles' });
     fireEvent.click(within(sheet).getByRole('button', { name: '8 kg ✕' }));
-    fireEvent.change(within(sheet).getByRole('spinbutton', { name: 'Nueva pesa en kg' }), { target: { value: '18' } });
+    fireEvent.change(within(sheet).getByRole('textbox', { name: 'Nueva pesa en kg' }), { target: { value: '18' } });
     fireEvent.click(within(sheet).getByRole('button', { name: 'Agregar' }));
     fireEvent.click(within(sheet).getByRole('button', { name: 'Guardar' }));
     await waitFor(async () =>

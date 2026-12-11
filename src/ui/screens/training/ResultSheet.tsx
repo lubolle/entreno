@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ItemResult, PlanItem } from '../../../data/types';
 import type { Load, ResultStatus } from '../../../domain/load';
-import { Button, Chip, Field, Segmented, Sheet } from '../../components';
+import { Button, Chip, DecimalInput, Field, Segmented, Sheet } from '../../components';
 
 type Status = Exclude<ResultStatus, 'pending'>;
 
@@ -82,15 +82,10 @@ export function ResultSheet({ item, result, kbSequence, onSave, onClose }: Resul
                 ))}
               </div>
             )}
-            <input
-              className="input"
-              type="number"
-              inputMode="decimal"
-              min={0}
-              step={0.5}
+            <DecimalInput
               aria-label={slots.length > 1 ? `Carga ${index + 1} en kg` : 'Carga en kg'}
-              value={value ?? ''}
-              onChange={(e) => setSlot(index, e.target.value === '' ? undefined : Number(e.target.value))}
+              value={value}
+              onChange={(kg) => setSlot(index, kg)}
             />
           </Field>
         ))}

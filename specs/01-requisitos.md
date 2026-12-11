@@ -189,6 +189,7 @@ Usuario único. Funciona sin conexión. Los datos viven en el dispositivo.
 - R11.2 Diseño pensado primero para el celular (toques ≥ 44 px, navegación inferior), modo oscuro del sistema; la vista grilla y la importación DEBEN verse bien también en la computadora.
 - R11.3 Marcar un ítem como hecho según lo planeado DEBE requerir **1 toque**.
 - R11.4 Interfaz en español, kg con un decimal como máximo.
+- R11.5 Los campos de kg, IMC y % de grasa DEBEN aceptar coma o punto decimal ("7,5" o "7.5") y mostrar coma. Motivo: Safari en iPhone descarta la coma en los campos `type="number"`, así que se usan campos de texto con teclado decimal.
 
 ## 8. Requisitos no funcionales
 - RNF1 Arranque en < 2 s en un celular de gama media.

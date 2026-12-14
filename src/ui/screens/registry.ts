@@ -4,6 +4,7 @@ import { MealSearchScreen } from './food/MealSearchScreen';
 import { ExerciseScreen } from './progress/ExerciseScreen';
 import { ProgressScreen } from './progress/ProgressScreen';
 import { ComponentsScreen } from './settings/ComponentsScreen';
+import { FoodsScreen } from './settings/FoodsScreen';
 import { SettingsScreen } from './settings/SettingsScreen';
 import { DayEditScreen } from './training/DayEditScreen';
 import { DayScreen } from './training/DayScreen';
@@ -28,6 +29,7 @@ export const SCREENS = {
   mealSearch: { title: 'Buscar comidas', component: MealSearchScreen },
   settings: { title: 'Ajustes', component: SettingsScreen },
   components: { title: 'Componentes', component: ComponentsScreen },
+  foods: { title: 'Alimentos', component: FoodsScreen },
 } satisfies Record<string, ScreenDef>;
 
 export type ScreenId = keyof typeof SCREENS;

@@ -15,11 +15,14 @@ async function openMeals() {
   return screen.findByRole('region', { name: 'Desayuno' });
 }
 
+/** Botón de una entrada: su texto seguido de la proteína estimada. */
+const entry = (text: string) => ({ name: new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*(≈|\\?|$)`) });
+
 async function addTo(section: HTMLElement, text: string) {
   const input = within(section).getByRole('textbox', { name: /^Agregar a/ });
   fireEvent.change(input, { target: { value: text } });
   fireEvent.submit(input.closest('form')!);
-  await within(section).findByRole('button', { name: text });
+  await within(section).findByRole('button', entry(text));
 }
 
 beforeEach(async () => {
@@ -43,7 +46,7 @@ describe('Comidas del día', () => {
     const suggestions = await within(desayuno).findByRole('list', { name: 'Sugerencias para Desayuno' });
     fireEvent.click(within(suggestions).getByRole('button', { name: 'Tostada con palta' }));
 
-    await within(desayuno).findByRole('button', { name: 'Tostada con palta' });
+    await within(desayuno).findByRole('button', entry('Tostada con palta'));
     expect((await db.mealEntries.where('date').equals(today).toArray()).map((e) => e.text)).toEqual(['Café con leche', 'Tostada con palta']);
     expect(screen.queryByText(/kcal|calor/i)).not.toBeInTheDocument();
   });
@@ -54,7 +57,7 @@ describe('Comidas del día', () => {
     fireEvent.focus(input);
     fireEvent.change(input, { target: { value: '2 huevos revueltos' } });
     fireEvent.blur(input);
-    await within(desayuno).findByRole('button', { name: '2 huevos revueltos' });
+    await within(desayuno).findByRole('button', entry('2 huevos revueltos'));
     expect(await db.mealEntries.count()).toBe(1);
   });
 
@@ -68,7 +71,7 @@ describe('Comidas del día', () => {
     await addEntries(today, 'almuerzo', ['Milanesa', 'Ensalada']);
     await openMeals();
     const almuerzo = screen.getByRole('region', { name: 'Almuerzo' });
-    fireEvent.click(await within(almuerzo).findByRole('button', { name: 'Milanesa' }));
+    fireEvent.click(await within(almuerzo).findByRole('button', entry('Milanesa')));
 
     let sheet = screen.getByRole('dialog', { name: 'Editar comida' });
     fireEvent.change(within(sheet).getByRole('textbox', { name: 'Qué comiste' }), { target: { value: 'Milanesa con puré' } });
@@ -76,11 +79,11 @@ describe('Comidas del día', () => {
     fireEvent.click(within(sheet).getByRole('button', { name: 'Guardar' }));
 
     const cena = screen.getByRole('region', { name: 'Cena' });
-    fireEvent.click(await within(cena).findByRole('button', { name: 'Milanesa con puré' }));
+    fireEvent.click(await within(cena).findByRole('button', entry('Milanesa con puré')));
     sheet = screen.getByRole('dialog', { name: 'Editar comida' });
     fireEvent.click(within(sheet).getByRole('button', { name: 'Eliminar' }));
-    await waitFor(() => expect(within(cena).queryByRole('button', { name: 'Milanesa con puré' })).not.toBeInTheDocument());
-    expect(within(almuerzo).getByRole('button', { name: 'Ensalada' })).toBeInTheDocument();
+    await waitFor(() => expect(within(cena).queryByRole('button', entry('Milanesa con puré'))).not.toBeInTheDocument());
+    expect(within(almuerzo).getByRole('button', entry('Ensalada'))).toBeInTheDocument();
   });
 
   it('copia el desayuno de ayer, guarda y carga favoritas', async () => {
@@ -91,7 +94,7 @@ describe('Comidas del día', () => {
     fireEvent.click(within(desayuno).getByRole('button', { name: 'Opciones de Desayuno' }));
     let sheet = screen.getByRole('dialog', { name: 'Desayuno' });
     fireEvent.click(await within(sheet).findByRole('button', { name: 'Copiar 2 entradas' }));
-    await within(desayuno).findByRole('button', { name: 'Avena' });
+    await within(desayuno).findByRole('button', entry('Avena'));
 
     fireEvent.click(within(desayuno).getByRole('button', { name: 'Opciones de Desayuno' }));
     sheet = screen.getByRole('dialog', { name: 'Desayuno' });
@@ -103,7 +106,7 @@ describe('Comidas del día', () => {
     sheet = screen.getByRole('dialog', { name: 'Merienda' });
     const fav = (await within(sheet).findByText('Merienda post-entreno')).closest<HTMLElement>('.favorite')!;
     fireEvent.click(within(fav).getByRole('button', { name: 'Cargar' }));
-    await within(merienda).findByRole('button', { name: 'Banana' });
+    await within(merienda).findByRole('button', entry('Banana'));
   });
 
   it('el contador de proteína es el mismo registro que el check-in, y la nota se guarda', async () => {

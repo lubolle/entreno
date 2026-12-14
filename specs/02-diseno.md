@@ -249,6 +249,88 @@ type ItemReview = { itemUid; verdict: 'progress'|'consolidate'|'check'|'nodata';
 - `weekly(checkins)` → por semana (lunes a domingo): promedio de sueño, energía y porciones y cantidad de días registrados.
 - `monthSummary(checkins, month, proteinTarget)` → promedios y `proteinDaysHit / proteinDaysLogged`.
 
+### 4.12 Proteína estimada (`protein.ts`, v7) — R13
+**Datos.** Tabla nueva `foods` (Dexie `version(2)`, sin migrar datos):
+```ts
+interface Food {
+  id?: number;
+  name: string;            // "Huevo"
+  aliases: string[];       // normalizados: ["huevo", "huevos revueltos", "omelette"]
+  unit: string;            // "unidad" | "cda" | "feta" | "vaso" | "scoop" | "porción" …
+  proteinPerUnit: number;  // g por unidad
+  proteinPer100g?: number; // para "150 g de pollo"
+  builtin?: boolean;       // vino precargado (se puede editar o borrar igual)
+}
+// MealEntry suma: proteinOverride?: number  (gramos fijados a mano, R13.5c)
+// Setting: proteinTargetG?: number (sin valor → 1,6 g × último peso, o 120)
+```
+Las precargas se insertan una sola vez (marca `foodsSeeded` en `settings`); si el usuario borra uno, no vuelve. El respaldo JSON incluye `foods`.
+
+**Interpretación** — `estimateEntry(text, foods) → { parts: Part[], grams, unknown }`, función pura:
+1. `normalize` (sin tildes, minúsculas) y separar por ` con `, ` y `, ` más `/` mas `, `+`, `,`.
+2. Por parte: cantidad al inicio (`2`, `1,5`, `½`, `1/2`, `un/una/uno`, `dos`…`diez`, `medio/media`; sin cantidad = 1) y unidad opcional (`g/gr/gramos` → usa `proteinPer100g`; `cda/cdas/cucharada(s)`, `feta(s)`, `vaso(s)`, `taza(s)`, `scoop(s)`, `rebanada(s)`, `porcion(es)`, `unidad(es)` → unidades).
+3. Alimento: el sinónimo **más largo**, buscado en todo el texto antes de separar (así "café con leche" o "dulce de leche" no se parten ni se confunden con "leche"), comparando palabra por palabra con singular simple (quita `es`/`s` final). "huevos revueltos" → huevo; "tostadas" → tostada.
+4. `grams = cantidad × proteinPerUnit` (o `g / 100 × proteinPer100g`), redondeado a 1 g. Parte sin alimento → `unknown`.
+- Se recalcula al mostrar (no se guarda), así editar un alimento actualiza el historial (R13.2). `proteinOverride` gana sobre el cálculo.
+- `dayProtein(entries, foods) → { grams, unknownParts }`; `proteinSeries(entries, foods)` por fecha, para Progreso y Revisión (solo días con entradas).
+
+**UI.**
+- Entrada: a la derecha, `≈ 12 g` (gris) o `?` si tiene partes sin dato. Subtotal en el encabezado de cada comida.
+- Al pie del día, arriba del ProteinCounter: "Proteína estimada ≈ 95 g / 130 g" con barra de progreso y "+ 2 sin dato" si corresponde; texto chico "Estimación orientativa…".
+- EntrySheet suma la sección **Proteína**: el desglose por parte (`2 × Huevo · 12 g`), y en cada parte sin dato los botones *Es…* (buscar alimento → agrega la parte como sinónimo) y *Nuevo alimento* (nombre, unidad, g por unidad, g por 100 g opcional, precargado con el texto de la parte); campo "Fijar gramos a mano".
+- Semana: total del día junto a la fecha. Ajustes → **Alimentos** (lista con buscador, editar/agregar/borrar) y **Objetivo de proteína (g)**.
+
+**Precargados** (valores promedio, cocidos cuando aplica; g de proteína):
+| Alimento | Unidad | g/unidad | g/100 g |
+|---|---|---|---|
+| Huevo | unidad | 6 | 13 |
+| Clara de huevo | unidad | 3,5 | 11 |
+| Tostada / pan lactal | rebanada | 3 | 9 |
+| Pan francés | unidad (~60 g) | 5 | 9 |
+| Mantequilla de maní | cda | 4 | 25 |
+| Leche | vaso (200 ml) | 6,5 | 3,3 |
+| Dulce de leche | cda (20 g) | 1,4 | 7 |
+| Café con leche | taza | 3 | — |
+| Yogur | pote (190 g) | 6 | 3,5 |
+| Yogur alto en proteína | pote | 15 | — |
+| Queso cremoso / port salut | feta (30 g) | 6,5 | 22 |
+| Queso untable | cda | 1,5 | 8 |
+| Ricota | cda | 2 | 11 |
+| Queso rallado | cda | 2 | 35 |
+| Jamón cocido | feta | 3 | 18 |
+| Pollo (pechuga) | porción (150 g) | 45 | 30 |
+| Carne vacuna | porción (150 g) | 42 | 28 |
+| Cerdo | porción (150 g) | 40 | 27 |
+| Pescado / merluza | porción (150 g) | 33 | 22 |
+| Salmón | porción (150 g) | 33 | 22 |
+| Atún al natural | lata | 25 | 25 |
+| Milanesa | unidad | 22 | 20 |
+| Hamburguesa | unidad | 15 | 17 |
+| Salchicha | unidad | 5 | 12 |
+| Proteína en polvo | scoop | 24 | 80 |
+| Avena | cda (10 g) | 1,3 | 13 |
+| Granola | porción (40 g) | 4 | 10 |
+| Arroz | taza | 4 | 2,7 |
+| Fideos / pasta | plato | 10 | 5 |
+| Lentejas | taza | 18 | 9 |
+| Garbanzos | taza | 15 | 9 |
+| Porotos | taza | 15 | 9 |
+| Tofu | porción (100 g) | 12 | 12 |
+| Papa | unidad | 3 | 2 |
+| Batata | unidad | 2 | 1,6 |
+| Banana | unidad | 1,3 | 1,1 |
+| Palta | unidad | 4 | 2 |
+| Almendras | puñado (30 g) | 6 | 21 |
+| Nueces | puñado (30 g) | 4,5 | 15 |
+| Galletas de arroz | unidad | 0,7 | 8 |
+| Pizza | porción | 10 | 11 |
+| Empanada | unidad | 8 | — |
+| Ensalada / verduras | plato | 2 | — |
+| Fruta | unidad | 0,5 | — |
+| Café / mate / té | taza | 0 | — |
+
+Los sinónimos incluyen variantes comunes (p. ej. huevo: "huevos revueltos", "huevo duro", "omelette" cuenta como huevo; pollo: "pechuga", "suprema"; mantequilla de maní: "mani", "pasta de mani", "peanut butter").
+
 ## 5. Pantallas
 
 ### Entreno (pestaña)

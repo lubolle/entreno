@@ -3,7 +3,7 @@ import { saveSetting } from '../../../data/repo/settings';
 import { formatKg } from '../../../domain/load';
 import { formatRest } from '../../../domain/timer';
 import { Button, Chip, Icon, Sheet, Stepper, parseDecimal, sanitizeDecimal } from '../../components';
-import { useSettings } from '../../hooks';
+import { useFoods, useProteinTargetG, useSettings } from '../../hooks';
 import { useNav } from '../../nav';
 import { RestSheet } from '../training/RestSheet';
 import { BackupRows } from './Backup';
@@ -13,6 +13,8 @@ export function SettingsScreen() {
   const settings = useSettings();
   const [editing, setEditing] = useState<'rest' | 'kb'>();
   const columns = settings.sessionColumns;
+  const proteinG = useProteinTargetG();
+  const foods = useFoods();
 
   return (
     <>
@@ -55,6 +57,32 @@ export function SettingsScreen() {
             </span>
             <Stepper label="Porciones objetivo" value={settings.proteinTarget} min={1} max={12} onChange={(v) => saveSetting('proteinTarget', v)} />
           </div>
+        </li>
+        <li>
+          <div className="list__row">
+            <span>
+              <strong>Proteína estimada: objetivo (g)</strong>
+              <small>
+                {settings.proteinTargetG === null ? (
+                  '1,6 g por kg de tu último peso'
+                ) : (
+                  <button type="button" className="link-button" onClick={() => saveSetting('proteinTargetG', null)}>
+                    Volver al automático (1,6 g/kg)
+                  </button>
+                )}
+              </small>
+            </span>
+            <Stepper label="Gramos objetivo" value={proteinG} min={40} max={300} step={5} onChange={(v) => saveSetting('proteinTargetG', v)} />
+          </div>
+        </li>
+        <li>
+          <button type="button" className="list__row" onClick={() => push({ screen: 'foods' })}>
+            <span>
+              <strong>Alimentos</strong>
+              <small>{foods ? `${foods.length} alimentos para estimar la proteína` : 'Para estimar la proteína'}</small>
+            </span>
+            <Icon name="chevron" />
+          </button>
         </li>
       </ul>
 

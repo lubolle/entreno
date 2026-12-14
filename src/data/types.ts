@@ -70,6 +70,22 @@ export interface MealEntry {
   // Reservados para F1 (foto + LLM); sin UI en v1
   photoId?: number;
   estimate?: { kcal?: number; protein?: number; carbs?: number; fat?: number; items?: string[]; model: string; at: number };
+  /** Gramos de proteína fijados a mano; ganan sobre la estimación (R13.5). */
+  proteinOverride?: number;
+}
+
+/** Alimento estándar para estimar la proteína (R13.1). */
+export interface Food {
+  id?: number;
+  name: string;
+  /** Otros nombres con los que aparece en las entradas ("huevos revueltos", "pechuga"). */
+  aliases: string[];
+  /** Unidad habitual: "unidad", "cda", "feta", "porción (150 g)"… */
+  unit: string;
+  proteinPerUnit: number;
+  proteinPer100g?: number;
+  /** Vino precargado. */
+  builtin?: boolean;
 }
 
 export interface FavoriteMeal {

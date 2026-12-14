@@ -11,6 +11,8 @@ export const DEFAULT_SETTINGS = {
   restBetweenExercisesSec: 60,
   /** Objetivo diario de porciones de proteína (R12.3). */
   proteinTarget: 4,
+  /** Objetivo diario de proteína en gramos (R13.6); null = 1,6 g por kg del último peso. */
+  proteinTargetG: null as number | null,
 };
 
 export type Settings = typeof DEFAULT_SETTINGS;

@@ -6,7 +6,7 @@ export const BACKUP_VERSION = 1;
 export const BACKUP_REMINDER_DAYS = 14;
 
 /** Tablas incluidas. `photos` queda afuera: está reservada para F1/F3 y guarda Blobs que no van en JSON. */
-const TABLES = ['exercises', 'days', 'sessions', 'mealEntries', 'favorites', 'dayNotes', 'bodyWeights', 'checkins', 'settings'] as const;
+const TABLES = ['exercises', 'days', 'sessions', 'mealEntries', 'favorites', 'dayNotes', 'bodyWeights', 'checkins', 'settings', 'foods'] as const;
 type TableName = (typeof TABLES)[number];
 
 export interface Backup {

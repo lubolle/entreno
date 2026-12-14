@@ -5,8 +5,9 @@ import { listAllEntries, listDayEntries, listEntriesBetween, saveDayNote } from 
 import type { Meal, MealEntry } from '../../../data/types';
 import { addDays, relativeDayLabel, shortDate, toISODate, weekStart } from '../../../domain/dates';
 import { byMeal, MEALS } from '../../../domain/meals';
-import { Button, Field, Segmented } from '../../components';
-import { useSessionState } from '../../hooks';
+import { formatProtein, totalProtein } from '../../../domain/protein';
+import { Button, Field, ProgressBar, Segmented } from '../../components';
+import { useFoods, useProteinTargetG, useSessionState } from '../../hooks';
 import { useNav } from '../../nav';
 import { DayProteinCounter } from '../checkin/DayProteinCounter';
 import { EntrySheet } from './EntrySheet';
@@ -69,8 +70,10 @@ function DayView({ date, today, onChangeDate }: { date: string; today: string; o
   const [editing, setEditing] = useState<MealEntry>();
   const [menu, setMenu] = useState<Meal>();
   const [note, setNote] = useState<string>();
+  const foods = useFoods();
+  const target = useProteinTargetG();
 
-  if (!data) return null;
+  if (!data || !foods) return null;
   const groups = byMeal(data.entries);
   const noteValue = note ?? data.note?.text ?? '';
 
@@ -86,10 +89,13 @@ function DayView({ date, today, onChangeDate }: { date: string; today: string; o
           meal={m.id}
           entries={groups[m.id]}
           history={data.history}
+          foods={foods}
           onEdit={setEditing}
           onMenu={() => setMenu(m.id)}
         />
       ))}
+
+      <ProteinEstimate total={totalProtein(data.entries, foods)} target={target} />
 
       <section className="card">
         <DayProteinCounter date={date} />
@@ -109,9 +115,28 @@ function DayView({ date, today, onChangeDate }: { date: string; today: string; o
         />
       </Field>
 
-      {editing && <EntrySheet entry={editing} onClose={() => setEditing(undefined)} />}
+      {editing && <EntrySheet key={editing.id} entry={editing} onClose={() => setEditing(undefined)} />}
       {menu && <MealMenuSheet date={date} today={today} meal={menu} entries={groups[menu]} onClose={() => setMenu(undefined)} />}
     </>
+  );
+}
+
+/** Total estimado del día contra el objetivo en gramos (R13.6, R13.7, R13.10). */
+function ProteinEstimate({ total, target }: { total: { grams: number; unknown: number }; target: number }) {
+  const grams = Math.round(total.grams);
+  return (
+    <section className="card stack-sm" aria-label="Proteína estimada">
+      <ProgressBar
+        label="Proteína estimada"
+        value={grams}
+        max={target}
+        tone={grams >= target ? 'ok' : 'accent'}
+        caption={`≈ ${grams} / ${target} g${total.unknown ? ` + ${total.unknown} sin dato` : ''}`}
+      />
+      <small className="muted">
+        Estimación orientativa según valores promedio.{total.unknown > 0 && ' Tocá una comida con «?» para completarla.'}
+      </small>
+    </section>
   );
 }
 
@@ -119,7 +144,8 @@ function WeekView({ date, today, onOpenDay, onChangeDate }: { date: string; toda
   const monday = weekStart(date);
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
   const entries = useLiveQuery(() => listEntriesBetween(days[0], days[6]), [monday]);
-  if (!entries) return null;
+  const foods = useFoods();
+  if (!entries || !foods) return null;
 
   return (
     <>
@@ -130,11 +156,15 @@ function WeekView({ date, today, onOpenDay, onChangeDate }: { date: string; toda
         nextDisabled={days[6] >= today}
       />
       {days.map((d) => {
-        const groups = byMeal(entries.filter((e) => e.date === d));
+        const dayEntries = entries.filter((e) => e.date === d);
+        const groups = byMeal(dayEntries);
         const meals = MEALS.filter((m) => groups[m.id].length);
         return (
           <button key={d} type="button" className="card week-day" disabled={d > today} onClick={() => onOpenDay(d)}>
-            <strong>{relativeDayLabel(d, today)}</strong>
+            <span className="week-day__head">
+              <strong>{relativeDayLabel(d, today)}</strong>
+              {dayEntries.length > 0 && <span className="muted">{formatProtein(totalProtein(dayEntries, foods).grams)} prot.</span>}
+            </span>
             {meals.length ? (
               meals.map((m) => (
                 <span key={m.id} className="week-day__meal">

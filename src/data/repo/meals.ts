@@ -44,6 +44,11 @@ export async function updateEntry(id: number, patch: { text?: string; meal?: Mea
   });
 }
 
+/** Gramos de proteína fijados a mano; undefined vuelve a la estimación (R13.5c). */
+export async function setProteinOverride(id: number, grams: number | undefined): Promise<void> {
+  await db.mealEntries.update(id, { proteinOverride: grams });
+}
+
 export async function deleteEntry(id: number): Promise<void> {
   await db.mealEntries.delete(id);
 }

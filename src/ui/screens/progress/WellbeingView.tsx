@@ -1,12 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { listCheckins } from '../../../data/repo/body';
+import { listAllEntries } from '../../../data/repo/meals';
 import type { DailyCheckin } from '../../../data/types';
 import { hasData, weekly, type WeekSummary } from '../../../domain/checkins';
 import { shortDate } from '../../../domain/dates';
 import { formatKg } from '../../../domain/load';
+import { proteinByDay, weeklyAverage } from '../../../domain/protein';
 import { Button, EmptyState, Icon, TrendChart, type DatedValue } from '../../components';
-import { useSettings } from '../../hooks';
+import { useFoods, useProteinTargetG, useSettings } from '../../hooks';
 import { CheckinSheet } from '../checkin/CheckinSheet';
 
 type Field = 'sleep' | 'energy' | 'proteinPortions';
@@ -32,12 +34,32 @@ function summaryText(c: DailyCheckin, target: number): string {
 /** Bienestar: sueño, energía y proteína diarios con promedio semanal (R12.5). */
 export function WellbeingView() {
   const checkins = useLiveQuery(listCheckins);
+  const entries = useLiveQuery(listAllEntries);
+  const foods = useFoods();
   const { proteinTarget } = useSettings();
+  const targetG = useProteinTargetG();
   const [editing, setEditing] = useState<string | 'today'>();
 
-  if (!checkins) return null;
+  if (!checkins || !entries || !foods) return null;
   const sheet = editing && <CheckinSheet date={editing === 'today' ? undefined : editing} onClose={() => setEditing(undefined)} />;
   const logged = checkins.filter(hasData);
+  const grams = proteinByDay(entries, foods);
+  const gramsChart = grams.length > 0 && (
+    <section className="card stack-sm">
+      <h2>Proteína estimada (g)</h2>
+      <TrendChart
+        raw={grams}
+        trend={weeklyAverage(grams)}
+        rawLabel="Diario"
+        trendLabel="Promedio semanal"
+        unit="g"
+        target={{ value: targetG, label: 'Objetivo' }}
+        ariaLabel={`Proteína estimada: promedio de la última semana ${weeklyAverage(grams).at(-1)!.value} g`}
+        height={150}
+      />
+      <small className="muted">Solo los días con comidas cargadas. Estimación orientativa.</small>
+    </section>
+  );
 
   if (!logged.length) {
     return (
@@ -45,6 +67,7 @@ export function WellbeingView() {
         <EmptyState icon="target" title="Sin check-ins todavía" action={<Button variant="primary" onClick={() => setEditing('today')}>Check-in de hoy</Button>}>
           Sueño, energía y porciones de proteína: 10 segundos por día para entender tus semanas buenas y malas.
         </EmptyState>
+        {gramsChart}
         {sheet}
       </>
     );
@@ -85,6 +108,8 @@ export function WellbeingView() {
           </section>
         );
       })}
+
+      {gramsChart}
 
       <section className="stack-sm">
         <h3 className="section-title">Últimos check-ins</h3>

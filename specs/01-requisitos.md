@@ -1,11 +1,12 @@
 # 01 · Requisitos
 
-> Estado: **v5 — fases 0–8 implementadas y publicadas en lubolle.github.io/entreno, incluidos los cambios de v5**
+> Estado: **v7 — fases 0–10 implementadas y publicadas en lubolle.github.io/entreno, incluidos los cambios de v5**
 > Formato de criterios: EARS ("CUANDO … el sistema DEBE …").
 > v2: modelo mes → día → bloque, importación de CSV por día, registro rápido con detalle opcional y revisión mensual.
 > v3: se agrega el peso corporal; comidas sin conteo de calorías (registro simple); grilla con 4 columnas de sesión por defecto.
 > v4: check-in diario (sueño, energía, porciones de proteína); hoja de ruta para lo que viene después (sección 10).
 > v6: IMC y % de grasa corporal opcionales al registrar el peso (R9.6–R9.8).
+> v7 (después de usarla): proteína estimada en gramos a partir de las comidas cargadas, con una lista de alimentos estándar (R13). Cambia R7.9.
 > v5 (después de la primera prueba en el gimnasio): OK completa todas las series; completar las series marca el ejercicio; dos descansos configurables (entre series y entre ejercicios).
 
 ## 1. Visión
@@ -148,7 +149,7 @@ Usuario único. Funciona sin conexión. Los datos viven en el dispositivo.
 - R7.7 El usuario DEBE poder guardar comidas **favoritas** (conjunto de entradas con nombre, p. ej. "Desayuno de siempre") y cargarlas en un toque.
 - R7.8 El usuario DEBE poder agregar una nota libre al día.
 - R7.3.1 Lo escrito en "Agregar…" DEBE guardarse también al salir del campo (tocar fuera, cambiar de pantalla), no solo con Enter/Listo. La nota del día DEBE guardarse mientras se escribe.
-- R7.9 El sistema NO DEBE pedir ni mostrar calorías, macros ni cantidades en gramos.
+- R7.9 El sistema NO DEBE pedir ni mostrar calorías ni macros, **salvo la proteína estimada en gramos (R13)**. *(v7: antes excluía también los gramos de proteína.)*
 
 ### R8. Historial de comidas
 - R8.1 El sistema DEBE ofrecer una vista **semana**: cada día de lunes a domingo con lo registrado en cada comida.
@@ -177,6 +178,21 @@ Usuario único. Funciona sin conexión. Los datos viven en el dispositivo.
 - R12.6 La Revisión del mes (R6) DEBE incluir los promedios del mes de sueño, energía y porciones, y los días con el objetivo de proteína cumplido.
 - R12.7 Los días sin check-in NO DEBEN contarse como 0 en los promedios.
 
+### R13. Proteína estimada desde las comidas (v7)
+**Historia:** Mis comidas se repiten (p. ej. "2 huevos revueltos + 2 tostadas con mantequilla de maní"). Quiero que, al cargarlas como siempre en texto libre, la app haga una cuenta aproximada de la proteína, para saber si llego a mi objetivo sin pesar nada ni contar calorías.
+
+- R13.1 El sistema DEBE tener una lista de **alimentos estándar**, cada uno con un nombre, sinónimos y su proteína aproximada **por unidad habitual** (p. ej. huevo: 1 unidad = 6 g; mantequilla de maní: 1 cucharada = 4 g) y, opcionalmente, **por 100 g** (para "150 g de pollo").
+- R13.2 La lista DEBE venir **precargada** con ~40 alimentos comunes (Argentina) y el usuario DEBE poder editarlos, agregar nuevos y borrarlos en Ajustes → Alimentos. Editar un alimento recalcula todas las entradas que lo usan, también las pasadas.
+- R13.3 CUANDO el usuario agrega una entrada, el sistema DEBE interpretarla sin pedir nada más: separar las partes ("con", "y", "+", ",", "más"), leer la cantidad (número, "un/una", "dos"…"diez", "medio/media", "½", "1/2"), la unidad opcional ("cda", "feta", "vaso", "scoop", "g"…) y reconocer el alimento por nombre o sinónimo, sin tildes, mayúsculas ni plurales. Sin cantidad, cuenta 1 unidad.
+  - Ejemplo: "2 huevos revueltos + 2 tostadas con mantequilla de maní" → 2 × huevo (12 g) + 2 × tostada (6 g) + 1 cda mantequilla de maní (4 g) = **≈ 22 g**.
+- R13.4 Cada entrada DEBE mostrar su estimación (**≈ 22 g**) y, al tocarla, el desglose de cómo se interpretó cada parte. Las partes no reconocidas se muestran como **"sin dato"** y no suman.
+- R13.5 Desde el desglose, el usuario DEBE poder: (a) asignar una parte "sin dato" a un alimento existente (queda como sinónimo para la próxima vez), (b) crear un alimento nuevo con su proteína por unidad, o (c) fijar a mano los gramos de esa entrada (tiene prioridad sobre el cálculo).
+- R13.6 Cada comida DEBE mostrar su subtotal y el día su **total en gramos** contra un **objetivo diario en gramos** configurable en Ajustes (por defecto 1,6 g por kg del último peso registrado, redondeado a 5 g; 120 g si no hay peso). La vista Semana DEBE mostrar el total de cada día.
+- R13.7 Si el día tiene partes "sin dato", el total DEBE indicarlo ("≈ 95 g + 2 sin dato") para no dar una cifra falsamente completa.
+- R13.8 El **contador manual de porciones** (R12) se mantiene como está y es independiente: la estimación en gramos se muestra aparte.
+- R13.9 En Progreso → Bienestar y en la Revisión del mes, el sistema DEBE mostrar los gramos estimados por día (promedio semanal/mensual y días con el objetivo cumplido), contando solo los días con comidas cargadas (R12.7).
+- R13.10 La estimación es **aproximada** y la app DEBE decirlo una vez en la pantalla (p. ej. "Estimación orientativa según valores promedio").
+
 ## 7. Requisitos — Generales
 
 ### R10. Datos
@@ -195,7 +211,7 @@ Usuario único. Funciona sin conexión. Los datos viven en el dispositivo.
 ## 8. Requisitos no funcionales
 - RNF1 Arranque en < 2 s en un celular de gama media.
 - RNF2 Sin servidor, sin servicios externos, sin telemetría.
-- RNF3 Tests unitarios para el parser de CSV, la interpretación de prescripción y carga, la revisión mensual, el autocompletado de comidas y las estadísticas de peso corporal. El extracto de ejemplo (Apéndice A) DEBE ser un caso de prueba.
+- RNF3 Tests unitarios para el parser de CSV, la interpretación de prescripción y carga, la revisión mensual, el autocompletado de comidas, la estimación de proteína y las estadísticas de peso corporal. El extracto de ejemplo (Apéndice A) DEBE ser un caso de prueba.
 
 ## 9. Decisiones tomadas
 | Pregunta | Decisión |
@@ -208,7 +224,7 @@ Usuario único. Funciona sin conexión. Los datos viven en el dispositivo.
 | Calorías | No se cuentan; registro de comidas en texto libre. |
 | Sesiones por día y mes | ≈ 4; la grilla muestra 4 columnas por defecto. |
 | Pesas KB disponibles | Configurable en Ajustes; por defecto 8–32 kg de a 4. |
-| Proteína | Porciones por día en el check-in (sin gramos ni calorías). |
+| Proteína | Porciones por día en el check-in. v7: además, gramos estimados desde las comidas con alimentos estándar precargados y editables; el contador de porciones queda aparte. Sin calorías. |
 | Foto de comida + LLM | Para después (v2); el modelo de datos de v1 queda preparado. |
 | Suplementos, medidas/fotos, objetivo semanal | Para después; en la hoja de ruta. |
 

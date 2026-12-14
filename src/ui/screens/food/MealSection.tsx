@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { addEntries } from '../../../data/repo/meals';
-import type { Meal, MealEntry } from '../../../data/types';
+import type { Food, Meal, MealEntry } from '../../../data/types';
 import { mealLabel, suggest } from '../../../domain/meals';
+import { estimateEntry, formatProtein, totalProtein } from '../../../domain/protein';
 import { Button } from '../../components';
 
 interface MealSectionProps {
@@ -11,12 +12,14 @@ interface MealSectionProps {
   entries: MealEntry[];
   /** Historial completo, para autocompletar. */
   history: MealEntry[];
+  /** Alimentos estándar, para estimar la proteína (R13). */
+  foods: Food[];
   onEdit: (entry: MealEntry) => void;
   onMenu: () => void;
 }
 
 /** Una comida del día: sus entradas y un campo para agregar con autocompletado (R7.2–R7.4). */
-export function MealSection({ date, today, meal, entries, history, onEdit, onMenu }: MealSectionProps) {
+export function MealSection({ date, today, meal, entries, history, foods, onEdit, onMenu }: MealSectionProps) {
   const label = mealLabel(meal);
   const [text, setText] = useState('');
   const [focused, setFocused] = useState(false);
@@ -39,18 +42,25 @@ export function MealSection({ date, today, meal, entries, history, onEdit, onMen
     <section className="card meal" aria-label={label}>
       <header className="meal__header">
         <h2>{label}</h2>
+        {entries.length > 0 && <span className="meal__subtotal muted">{formatProtein(totalProtein(entries, foods).grams)}</span>}
         <Button variant="ghost" size="sm" icon="more" aria-label={`Opciones de ${label}`} onClick={onMenu} />
       </header>
 
       {entries.length > 0 && (
         <ul className="meal__entries">
-          {entries.map((entry) => (
-            <li key={entry.id}>
-              <button type="button" onClick={() => onEdit(entry)}>
-                {entry.text}
-              </button>
-            </li>
-          ))}
+          {entries.map((entry) => {
+            const est = estimateEntry(entry, foods);
+            return (
+              <li key={entry.id}>
+                <button type="button" onClick={() => onEdit(entry)}>
+                  <span>{entry.text}</span>
+                  <small className={est.unknown ? 'meal__protein meal__protein--unknown' : 'meal__protein'}>
+                    {est.unknown && !est.grams ? '? g' : `${formatProtein(est.grams)}${est.unknown ? ' + ?' : ''}`}
+                  </small>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
 

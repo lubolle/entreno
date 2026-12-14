@@ -1395,3 +1395,51 @@ td.cell--skipped {
   flex: 1;
   min-width: 0;
 }
+
+.meal__subtotal {
+  margin-left: auto;
+  margin-right: 4px;
+  font-size: 0.85rem;
+}
+
+.meal__entries button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.meal__protein {
+  flex: none;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.meal__protein--unknown {
+  color: var(--warn);
+}
+
+.week-day__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.protein-parts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.protein-parts li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 0;
+}
+
+.protein-parts li + li {
+  border-top: 1px solid var(--border);
+}

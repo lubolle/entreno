@@ -6,6 +6,7 @@ import type {
   DayNote,
   Exercise,
   FavoriteMeal,
+  Food,
   MealEntry,
   Photo,
   Session,
@@ -23,6 +24,7 @@ export const db = new Dexie('rutina-alimento') as Dexie & {
   checkins: EntityTable<DailyCheckin, 'date'>;
   photos: EntityTable<Photo, 'id'>;
   settings: EntityTable<Setting, 'key'>;
+  foods: EntityTable<Food, 'id'>;
 };
 
 db.version(1).stores({
@@ -36,6 +38,11 @@ db.version(1).stores({
   checkins: 'date',
   photos: '++id',
   settings: 'key',
+});
+
+// v7: alimentos estándar para estimar la proteína (R13.1). No hace falta migrar datos.
+db.version(2).stores({
+  foods: '++id, name',
 });
 
 /** Pide que el navegador no borre los datos por falta de espacio (R10.2). */

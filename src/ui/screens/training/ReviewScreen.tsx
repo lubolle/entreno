@@ -2,15 +2,17 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { listCheckins, listWeights } from '../../../data/repo/body';
 import { listDays } from '../../../data/repo/days';
+import { listEntriesBetween } from '../../../data/repo/meals';
 import { sessionsForDays } from '../../../data/repo/sessions';
 import { monthStats, weightSeries } from '../../../domain/bodyweight';
 import { monthSummary } from '../../../domain/checkins';
 import { monthLabel } from '../../../domain/dates';
 import { formatDelta, formatKg } from '../../../domain/load';
+import { proteinByDay, proteinMonth } from '../../../domain/protein';
 import { reviewDay, reviewText, VERDICT_LABEL, VERDICT_ORDER, type ItemReview, type Verdict } from '../../../domain/review';
 import { Button, Chip, EmptyState, Sheet, type ChipTone } from '../../components';
 import { copyText } from '../../download';
-import { useSettings } from '../../hooks';
+import { useFoods, useProteinTargetG, useSettings } from '../../hooks';
 import { useNav, useScreenTitle } from '../../nav';
 
 // Estado con color + ícono + texto, nunca solo color.
@@ -30,17 +32,25 @@ export function ReviewScreen() {
   // Días y sesiones en una sola consulta: así nunca se muestra la revisión con días pero sin sus sesiones.
   const data = useLiveQuery(async () => {
     const days = await listDays(month);
-    const [sessions, weights, checkins] = await Promise.all([sessionsForDays(days.map((d) => d.id!)), listWeights(), listCheckins()]);
-    return { days, sessions, weights, checkins };
+    const [sessions, weights, checkins, meals] = await Promise.all([
+      sessionsForDays(days.map((d) => d.id!)),
+      listWeights(),
+      listCheckins(),
+      listEntriesBetween(`${month}-01`, `${month}-31`),
+    ]);
+    return { days, sessions, weights, checkins, meals };
   }, [month]);
+  const foods = useFoods();
+  const targetG = useProteinTargetG();
   const [copied, setCopied] = useState<'ok' | 'manual'>();
 
-  if (!data) return null;
+  if (!data || !foods) return null;
   const { days, sessions } = data;
   const series = weightSeries(data.weights);
   const weight = monthStats(series.weight, month);
   const fat = monthStats(series.fat, month);
   const wellbeing = monthSummary(data.checkins, month, settings.proteinTarget);
+  const protein = proteinMonth(proteinByDay(data.meals, foods), month, targetG);
   const bodyLines = [
     weight
       ? `Peso: promedio ${formatKg(weight.avg)} kg (${formatKg(weight.min)}–${formatKg(weight.max)} kg)${weight.deltaVsPrev !== undefined ? `, ${formatDelta(weight.deltaVsPrev)} kg vs el mes anterior` : ''}` +
@@ -57,8 +67,11 @@ export function ReviewScreen() {
           .join(' · ')
           .replace(/^/, 'Check-in: ')
       : 'Check-in: sin registros este mes',
+    ...(protein.avg !== undefined
+      ? [`Proteína estimada: ≈ ${protein.avg} g/día (objetivo ${targetG} g cumplido ${protein.daysHit} de ${protein.daysLogged} días con comidas)`]
+      : []),
   ];
-  if (!days.length && !weight && !wellbeing.daysLogged) return <EmptyState icon="chart" title="No hay datos en este mes" />;
+  if (!days.length && !weight && !wellbeing.daysLogged && !protein.daysLogged) return <EmptyState icon="chart" title="No hay datos en este mes" />;
 
   const reviews = days.map((day) => ({ day, reviews: reviewDay(day, sessions, settings.kbSequence) }));
   const all = reviews.flatMap((r) => r.reviews);

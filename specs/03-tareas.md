@@ -72,6 +72,14 @@
 - [x] T9.1 Campos decimales con coma en iPhone (`DecimalInput`): carga, series, peso, IMC, % de grasa y pesas KB. — R11.5
 - [x] T9.2 Comidas: guardar al salir del campo, botón para guardar y nota del día guardada al escribir. — R7.3.1
 
+## Fase 10 — Proteína estimada (v7)
+- [x] T10.1 `protein.ts` + tests: separar partes, cantidades (números, palabras, ½), unidades y gramos, sinónimo más largo, plurales, "sin dato" y el ejemplo del desayuno. — R13.3, R13.7
+- [x] T10.2 Tabla `foods` (Dexie v2), precarga única, repo, `proteinOverride`, objetivo en gramos y respaldo. — R13.1, R13.2, R13.6
+- [x] T10.3 Comidas: ≈ g por entrada, subtotal por comida, total del día con objetivo y aviso de "sin dato"; total en Semana. — R13.4, R13.6, R13.7, R13.10
+- [x] T10.4 EntrySheet: desglose, asignar a alimento (sinónimo), crear alimento, fijar gramos a mano. — R13.4, R13.5
+- [x] T10.5 Ajustes → Alimentos (lista, buscar, editar, agregar, borrar) y objetivo de proteína en gramos. — R13.2, R13.6
+- [x] T10.6 Progreso → Bienestar y Revisión del mes: gramos por día, promedios y días con el objetivo cumplido. — R13.9
+
 ## Criterio de "terminado" por tarea
 1. Cumple los criterios de aceptación de los requisitos que referencia.
 2. `npm run build` y `npm test` sin errores.

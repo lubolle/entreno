@@ -48,6 +48,22 @@ describe('Comidas del día', () => {
     expect(screen.queryByText(/kcal|calor/i)).not.toBeInTheDocument();
   });
 
+  it('guarda lo escrito al salir del campo, sin tocar Listo', async () => {
+    const desayuno = await openMeals();
+    const input = within(desayuno).getByRole('textbox', { name: 'Agregar a Desayuno' });
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: '2 huevos revueltos' } });
+    fireEvent.blur(input);
+    await within(desayuno).findByRole('button', { name: '2 huevos revueltos' });
+    expect(await db.mealEntries.count()).toBe(1);
+  });
+
+  it('guarda la nota del día mientras se escribe', async () => {
+    await openMeals();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Nota del día' }), { target: { value: 'comí afuera' } });
+    await waitFor(async () => expect((await db.dayNotes.get(today))?.text).toBe('comí afuera'));
+  });
+
   it('edita, mueve a otra comida y elimina una entrada', async () => {
     await addEntries(today, 'almuerzo', ['Milanesa', 'Ensalada']);
     await openMeals();

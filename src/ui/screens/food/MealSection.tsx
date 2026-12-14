@@ -23,15 +23,16 @@ export function MealSection({ date, today, meal, entries, history, onEdit, onMen
   const current = new Set(entries.map((e) => e.key));
   const suggestions = focused ? suggest(text, history, today, 6).filter((s) => !current.has(s.key)) : [];
 
-  async function add(value: string) {
+  // Se limpia antes de guardar: así un blur durante el guardado no agrega la entrada dos veces.
+  function add(value: string) {
     if (!value.trim()) return;
-    await addEntries(date, meal, [value]);
     setText('');
+    void addEntries(date, meal, [value]);
   }
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    void add(text);
+    add(text);
   }
 
   return (
@@ -53,7 +54,7 @@ export function MealSection({ date, today, meal, entries, history, onEdit, onMen
         </ul>
       )}
 
-      <form onSubmit={submit}>
+      <form className="meal__add" onSubmit={submit}>
         <input
           className="input"
           placeholder="Agregar…"
@@ -63,8 +64,13 @@ export function MealSection({ date, today, meal, entries, history, onEdit, onMen
           value={text}
           onChange={(e) => setText(e.target.value)}
           onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
+          onBlur={() => {
+            setFocused(false);
+            // Al tocar fuera o cambiar de pantalla, lo escrito se guarda igual (no hace falta "Listo").
+            add(text);
+          }}
         />
+        {text.trim() && <Button type="submit" variant="primary" icon="plus" aria-label={`Guardar en ${label}`} onPointerDown={(e) => e.preventDefault()} />}
       </form>
       {suggestions.length > 0 && (
         <ul className="suggestions" aria-label={`Sugerencias para ${label}`}>

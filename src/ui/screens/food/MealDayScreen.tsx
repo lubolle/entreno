@@ -101,8 +101,11 @@ function DayView({ date, today, onChangeDate }: { date: string; today: string; o
           rows={2}
           placeholder="p. ej. cumpleaños, comí afuera"
           value={noteValue}
-          onChange={(e) => setNote(e.target.value)}
-          onBlur={() => note !== undefined && saveDayNote(date, note)}
+          onChange={(e) => {
+            // Se guarda al escribir: un blur no siempre llega antes de cambiar de pantalla en iOS.
+            setNote(e.target.value);
+            void saveDayNote(date, e.target.value);
+          }}
         />
       </Field>
 

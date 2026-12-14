@@ -147,6 +147,7 @@ Usuario único. Funciona sin conexión. Los datos viven en el dispositivo.
 - R7.6 El usuario DEBE poder **copiar una comida** de otro día (p. ej. "mismo desayuno que ayer").
 - R7.7 El usuario DEBE poder guardar comidas **favoritas** (conjunto de entradas con nombre, p. ej. "Desayuno de siempre") y cargarlas en un toque.
 - R7.8 El usuario DEBE poder agregar una nota libre al día.
+- R7.3.1 Lo escrito en "Agregar…" DEBE guardarse también al salir del campo (tocar fuera, cambiar de pantalla), no solo con Enter/Listo. La nota del día DEBE guardarse mientras se escribe.
 - R7.9 El sistema NO DEBE pedir ni mostrar calorías, macros ni cantidades en gramos.
 
 ### R8. Historial de comidas

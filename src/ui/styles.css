@@ -1385,3 +1385,13 @@ td.cell--skipped {
 .settings__title {
   margin: 20px 0 8px;
 }
+
+.meal__add {
+  display: flex;
+  gap: 8px;
+}
+
+.meal__add .input {
+  flex: 1;
+  min-width: 0;
+}

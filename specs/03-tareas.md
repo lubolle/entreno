@@ -70,6 +70,7 @@
 
 ### Cambios después de publicar
 - [x] T9.1 Campos decimales con coma en iPhone (`DecimalInput`): carga, series, peso, IMC, % de grasa y pesas KB. — R11.5
+- [x] T9.2 Comidas: guardar al salir del campo, botón para guardar y nota del día guardada al escribir. — R7.3.1
 
 ## Criterio de "terminado" por tarea
 1. Cumple los criterios de aceptación de los requisitos que referencia.
